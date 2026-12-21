@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile Lock — Settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="settings">
+  <header class="s-top">
+    <div class="brand"><img src="icons/icon48.png" alt=""><span>Profile Lock</span></div>
+    <div class="lang-switch"><button data-lang="en">English</button><button data-lang="bn">বাংলা</button></div>
+  </header>
+
+  <main class="s-main">
+    <div class="s-title">
+      <h1 data-i18n="settingsTitle"></h1>
+      <p class="muted" data-i18n="settingsSub"></p>
+    </div>
+
+    <!-- Lock screen profile -->
+    <section class="panel">
+      <h2 data-i18n="secProfile"></h2>
+      <div class="profile-grid">
+        <div class="photo-col">
+          <div id="avatar" class="avatar lg"></div>
+          <label class="btn secondary small-btn"><span data-i18n="choosePhoto"></span>
+            <input id="file" type="file" accept="image/*" hidden>
+          </label>
+          <button id="removePhoto" class="link danger" data-i18n="removePhoto"></button>
+        </div>
+        <div class="field-col">
+          <label class="field"><span data-i18n="yourName"></span>
+            <input id="name" type="text" maxlength="60" data-i18n-ph="namePh">
+          </label>
+          <p class="hint" data-i18n="photoHint"></p>
+          <button id="saveProfile" class="primary" data-i18n="save"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auto-lock -->
+    <section class="panel">
+      <h2 data-i18n="secAutoLock"></h2>
+      <label class="row">
+        <span><b data-i18n="screenLockOpt"></b><small data-i18n="screenLockHint"></small></span>
+        <input id="screenLock" type="checkbox" class="switch">
+      </label>
+      <label class="row">
+        <span><b data-i18n="idleOpt"></b><small data-i18n="idleHint"></small></span>
+        <input id="idleOn" type="checkbox" class="switch">
+      </label>
+      <div id="idleBox" class="idlebox">
+        <div class="chips">
+          <button data-m="1" class="chip" data-i18n="m1"></button>
+          <button data-m="5" class="chip" data-i18n="m5"></button>
+          <button data-m="10" class="chip" data-i18n="m10"></button>
+          <button data-m="30" class="chip" data-i18n="m30"></button>
+          <button data-m="60" class="chip" data-i18n="h1"></button>
+        </div>
+        <div class="custom"><input id="autoMin" type="number" min="1" max="1440"><span data-i18n="minutes"></span></div>
+      </div>
+    </section>
+
+    <!-- Protection -->
+    <section class="panel">
+      <h2 data-i18n="secProtection"></h2>
+      <label class="row">
+        <span><b data-i18n="otherExtOpt"></b><small data-i18n="otherExtHint"></small></span>
+        <input id="otherExt" type="checkbox" class="switch">
+      </label>
+      <div class="note">
+        <b data-i18n="extraTitle"></b>
+        <p data-i18n="extraBody"></p>
+        <p data-i18n="incogTip"></p>
+      </div>
+    </section>
+
+    <!-- Password -->
+    <section class="panel">
+      <h2 data-i18n="secPassword"></h2>
+      <div class="pw-grid">
+        <input id="oldPw" type="password" data-i18n-ph="oldPw">
+        <input id="newPw" type="password" data-i18n-ph="newPw">
+        <button id="changePw" class="secondary" data-i18n="change"></button>
+      </div>
+      <p class="hint" data-i18n="pwHint"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="i18n.js"></script>
+  <script src="autolock.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

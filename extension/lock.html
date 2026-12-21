@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>🔒 Profile locked</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lock">
+  <div class="lang-switch corner"><button data-lang="en">English</button><button data-lang="bn">বাংলা</button></div>
+  <div class="clock"><div id="time"></div><div id="date"></div></div>
+  <main class="card">
+    <div id="avatar" class="avatar">🔒</div>
+    <h1 id="title"></h1>
+    <p id="sub" class="muted"></p>
+    <form id="form" autocomplete="off">
+      <input id="pw" type="password" data-i18n-ph="password" autofocus>
+      <input id="pw2" type="password" data-i18n-ph="repeatPassword" hidden>
+      <button id="btn" type="submit"></button>
+    </form>
+    <p id="msg" class="err"></p>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="lock.js"></script>
+</body>
+</html>

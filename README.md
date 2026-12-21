@@ -1,0 +1,99 @@
+# 🔒 Profile Lock — Password lock for your Chrome profile
+
+## What's in the folder
+```
+ProfileLock\
+ ├─ extension\      ← load this folder in Chrome
+ ├─ FolderLock.bat  ← run this to lock / unlock the folder
+ ├─ FolderLock.ps1  ← the script FolderLock.bat runs
+ ├─ ChromeProtect.bat ← turns off DevTools, Gemini, Guest mode (Chrome policy)
+ ├─ ChromeProtect.ps1 ← the script ChromeProtect.bat runs
+ ├─ store\          ← files for the Chrome Web Store
+ └─ README.md
+```
+
+There are **two separate passwords**:
+| Password | What it does | Where you set it |
+|---|---|---|
+| **Profile password** | Unlocks your Chrome profile | Lock page, the first time the extension starts |
+| **Folder password** | Unlocks the `C:\ProfileLock` folder so you can edit or delete it | `FolderLock.bat`, the first time you lock the folder |
+
+You may use the same password for both, but write them down somewhere safe — **neither can be recovered**.
+
+## Building the Web Store package
+Zip the **contents** of `extension\` (so `manifest.json` is at the top of the zip), for example in PowerShell:
+```powershell
+Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
+```
+
+## Setup (one time)
+1. Extract the zip and move the whole `ProfileLock` folder to **`C:\ProfileLock`**.
+   Keeping it at the root of `C:` means nobody can move or rename the folder that contains it.
+2. Open Chrome **in the profile you want to lock**.
+3. Go to `chrome://extensions` and turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select `C:\ProfileLock\extension`.
+5. A lock page opens. Set your **profile password** and click **Save & unlock**.
+6. On `chrome://extensions`, click **Details** under *Profile Lock* and turn on **Allow in Incognito**.
+   Without this, someone could open an Incognito window to get around the lock.
+7. *(Optional)* Pin the extension: click the puzzle-piece icon in the toolbar → pin *Profile Lock*.
+8. Click the extension icon → **⚙ Settings** → choose your photo, type your name → **Save**,
+   and pick your auto-lock settings.
+9. Run **`ChromeProtect.bat`** → **Yes** → **1** (see *Chrome's own buttons* below).
+10. Finally, lock the folder: open `C:\ProfileLock`, double-click **`FolderLock.bat`**, click **Yes** on the
+    Windows prompt, press **1** (Lock), then set your **folder password**. The folder is now locked and hidden.
+
+## Everyday use
+| Task | How |
+|---|---|
+| Lock now | Extension icon → **Lock now**, or press `Alt+Shift+L` |
+| Unlock | Type your profile password on any lock page — all tabs return to where they were |
+| Always locks | When the profile opens, and when all Chrome windows are closed |
+| Lock when Windows is locked | Toggle in the extension popup (on by default) |
+| Lock after inactivity | Toggle in the popup, and set the time: 1–1440 minutes (default 10) |
+| Change profile password | Popup → ⚙ Settings → *Password* (only while unlocked) |
+| Name & photo on the lock page | Popup → ⚙ Settings → *Lock screen* |
+| Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
+
+While the profile is locked, every tab, new window, `chrome://extensions` and `chrome://settings` is sent to the
+lock page, so nobody can disable or remove the extension. After 5 wrong passwords, unlocking is blocked for 1 minute.
+
+## Chrome's own buttons (DevTools, Gemini, Guest mode)
+An extension cannot control Chrome's own buttons. **DevTools is the biggest risk**: on the lock page it runs
+with the extension's own rights, so someone could unlock the profile or remove the extension from it.
+`ChromeProtect.bat` turns these off with official Chrome policies (needs admin):
+
+| Option | What it does |
+|---|---|
+| **1** | DevTools off everywhere, Gemini in Chrome off, Guest mode off, adding new profiles off, optionally Incognito off |
+| **2** | *After publishing on the Web Store:* force-installs Profile Lock (it can no longer be removed or turned off from Chrome) and turns DevTools back on for websites — it stays blocked only on Profile Lock's own pages |
+| **3** | Removes everything this script set (asks for the folder password if one is set) |
+
+Notes: these policies apply to **all Chrome profiles on this computer**, and Chrome will show
+*"Managed by your organization"*. Restart Chrome or click *Reload policies* in `chrome://policy` after changing them.
+Other extensions' toolbar buttons are handled by the extension itself: Settings → *Turn off other extensions while locked*.
+
+## Updating or removing the extension
+The folder is hidden. Type `C:\ProfileLock` into the File Explorer address bar to open it.
+
+1. Double-click `FolderLock.bat` → **Yes** → **1 (Unlock)** → enter your folder password.
+2. Replace the files in `extension\` (to update) or delete the folder (to remove).
+3. To update: go to `chrome://extensions` and click **Reload** on *Profile Lock*. Your passwords and settings are kept.
+4. Run `FolderLock.bat` again and press **1** to lock the folder again.
+
+While locked, the folder is owned by Administrators and normal users can only read it. Nobody — not even an
+admin — can delete, rename, move or edit it until it is unlocked. Unlocking needs **admin permission + the folder password**.
+
+## Forgot your profile password?
+Unlock the folder (see above), then rename or delete `C:\ProfileLock\extension` and restart Chrome.
+Chrome can no longer load the extension, so the profile opens unlocked. Remove *Profile Lock* from
+`chrome://extensions`, then install it again and set a new password.
+
+## ⚠️ Limits — please read
+- This stops family members, coworkers and other casual users. It is **not** unbreakable: someone experienced can
+  get around it with a Windows admin account, another Chrome profile / Guest mode, or by editing Chrome's data folder.
+- For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it
+  without the password.
+- For the strongest protection: give other people their own **Standard (non-admin) Windows account**, and put a
+  password on your own Windows account.
+- Chrome may sometimes show a *"Disable developer mode extensions"* message. Close it or click **Cancel** — do **not**
+  click *Disable*.

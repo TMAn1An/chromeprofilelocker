@@ -1,0 +1,4 @@
+# Build output (create the Web Store upload zip from extension/)
+*.zip
+# Folder password hash created by FolderLock.ps1 on your own PC
+lock.key

@@ -1,0 +1,92 @@
+# Chrome Web Store — listing text (copy & paste)
+
+## Package
+Upload file: `profile-lock-1.3.0.zip` (manifest.json is at the root of the zip).
+
+## Store listing tab
+**Name:** Profile Lock
+
+**Developer / publisher display name:** Sanim Hassan
+
+**Summary** (from manifest, max 132 chars):
+Lock your Chrome profile with a password. Auto-locks when Windows locks or after inactivity. Shows your name and photo.
+
+**Category:** Privacy & Security (or Tools)
+
+**Language:** English
+
+**Description:**
+```
+Profile Lock puts a password on your Chrome profile, so nobody else can open your tabs, history,
+saved logins or settings when you step away.
+
+HOW IT WORKS
+• Set a password the first time you install it.
+• While locked, every tab and new window shows the lock screen until the correct password is entered.
+• After unlocking, all your tabs return exactly where they were.
+
+AUTO-LOCK — YOU DECIDE
+• Locks automatically every time the profile is opened and when all windows are closed.
+• Lock when Windows is locked (Win+L, sleep, screen lock) — on or off.
+• Lock after a period of inactivity — on or off, with a time you choose (1 minute to 24 hours).
+• Lock instantly with the Alt+Shift+L shortcut or the "Lock now" button.
+
+YOUR LOCK SCREEN
+• Shows your name and photo, with the current time and date.
+• English and Bangla (বাংলা) interface.
+
+SECURITY
+• Other extensions are turned off while the profile is locked (optional), so their buttons can't be used.
+• Your password is never stored — only a salted PBKDF2 hash.
+• After 5 wrong attempts, unlocking is paused for 1 minute.
+• Everything stays on your computer. No accounts, no servers, no tracking.
+
+NOTE
+• Turn on "Allow in Incognito" for Profile Lock, otherwise an Incognito window is not locked.
+• If you forget your password it cannot be recovered.
+• Profile Lock protects against casual access. It is not a replacement for a Windows account password.
+```
+
+**Graphic assets** (all in this folder):
+| Field | File | Size |
+|---|---|---|
+| Store icon | `store-icon-128.png` | 128×128 |
+| Screenshots | `screenshot-1-lock.png`, `screenshot-2-settings.png`, `screenshot-3-profile.png` | 1280×800 |
+| Small promo tile | `promo-small-440x280.png` | 440×280 |
+
+## Privacy practices tab
+**Single purpose:**
+Password-protect the user's Chrome profile: show a lock screen on all tabs until the user enters their password.
+
+**Permission justifications:**
+| Permission | Justification |
+|---|---|
+| `storage` | Stores the password hash (never the password), lock state, auto-lock settings, language, and the optional name and photo shown on the lock screen. All data stays on the device. |
+| `tabs` | Needed to send every open and newly opened tab to the lock screen while the profile is locked, and to return each tab to its original page after unlocking. |
+| `management` | Optional feature (on by default, can be turned off in Settings): while the profile is locked, other extensions are temporarily turned off so their toolbar buttons and popups can't be used to see the user's data. Exactly the extensions that were turned off are turned back on when the user unlocks. |
+| `idle` | Detects when the computer is locked or inactive, so the profile can auto-lock if the user turned that option on. |
+
+**Remote code:** No, I am not using remote code. (All code is inside the package.)
+
+**Data usage:** The extension does not collect or transmit any user data. The name, photo and
+password hash entered by the user are stored only in Chrome's local extension storage on the user's
+device and are never sent anywhere.
+- Tick **none** of the data-type boxes (nothing is collected/transmitted).
+- Tick all three certifications (not sold to third parties, not used for unrelated purposes, not used for creditworthiness/lending).
+
+**Privacy policy URL:** host `PRIVACY_POLICY.md` publicly (e.g. a GitHub Gist, GitHub Pages or Google Sites page) and paste the link.
+
+## Distribution tab
+- **Visibility:** Public (anyone can find it), Unlisted (only people with the link), or Private (only testers you add).
+- **Regions:** All regions.
+- **Pricing:** Free.
+
+## Note for the reviewer (optional "test instructions" field)
+```
+1. After install, a lock page opens. Set any password (e.g. test1234).
+2. Click the toolbar icon → "Lock now" (or press Alt+Shift+L). All tabs show the lock screen.
+3. Enter the password to unlock; tabs return to their pages.
+While locked, chrome://extensions is also redirected to the lock screen so the lock cannot be
+bypassed, and other extensions are turned off until unlock (this can be turned off in Settings).
+The extension can be removed normally while unlocked.
+```

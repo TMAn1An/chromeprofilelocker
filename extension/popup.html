@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body class="popup">
+  <header class="p-head">
+    <div class="brand"><img src="icons/icon32.png" alt=""><span>Profile Lock</span></div>
+    <div class="lang-switch"><button data-lang="en">EN</button><button data-lang="bn">বাং</button></div>
+  </header>
+
+  <section class="who">
+    <div id="avatar" class="avatar sm"></div>
+    <div class="who-text">
+      <div id="name" class="who-name"></div>
+      <span id="status" class="pill"></span>
+    </div>
+  </section>
+
+  <div id="unlockedView" hidden>
+    <button id="lockBtn" class="primary big">🔒 <span data-i18n="lockNow"></span><kbd>Alt+Shift+L</kbd></button>
+
+    <section class="panel">
+      <h3 data-i18n="secAutoLock"></h3>
+      <label class="row">
+        <span><b data-i18n="screenLockOpt"></b><small data-i18n="screenLockHint"></small></span>
+        <input id="screenLock" type="checkbox" class="switch">
+      </label>
+      <label class="row">
+        <span><b data-i18n="idleOpt"></b><small data-i18n="idleHint"></small></span>
+        <input id="idleOn" type="checkbox" class="switch">
+      </label>
+      <div id="idleBox" class="idlebox">
+        <div class="chips">
+          <button data-m="1" class="chip" data-i18n="m1"></button>
+          <button data-m="5" class="chip" data-i18n="m5"></button>
+          <button data-m="10" class="chip" data-i18n="m10"></button>
+          <button data-m="30" class="chip" data-i18n="m30"></button>
+          <button data-m="60" class="chip" data-i18n="h1"></button>
+        </div>
+        <div class="custom"><input id="autoMin" type="number" min="1" max="1440"><span data-i18n="minutes"></span></div>
+      </div>
+    </section>
+  </div>
+  <p id="lockedView" class="muted center" data-i18n="lockedNow" hidden></p>
+
+  <footer class="p-foot">
+    <span id="msg" class="small"></span>
+    <button id="openSettings" class="link">⚙ <span data-i18n="settings"></span></button>
+  </footer>
+  <script src="i18n.js"></script>
+  <script src="autolock.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
