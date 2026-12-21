@@ -2,7 +2,7 @@
 
 _Last updated: December 21, 2026_
 
-Profile Lock is a Chrome extension, developed by Sanim Hassan, that password-protects a Chrome profile.
+Profile Lock is a Chrome extension by TMAn Apps that password-protects a Chrome profile.
 
 ## What the extension stores
 Only on your own device, in Chrome's local extension storage:

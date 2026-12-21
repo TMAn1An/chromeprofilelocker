@@ -6,7 +6,9 @@ Upload file: `profile-lock-1.3.0.zip` (manifest.json is at the root of the zip).
 ## Store listing tab
 **Name:** Profile Lock
 
-**Developer / publisher display name:** Sanim Hassan
+**Developer / publisher display name:** TMAn Apps
+
+_The name "Sanim Hassan" in the screenshots is demo data._
 
 **Summary** (from manifest, max 132 chars):
 Lock your Chrome profile with a password. Auto-locks when Windows locks or after inactivity. Shows your name and photo.
