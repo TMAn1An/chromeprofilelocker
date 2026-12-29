@@ -8,7 +8,7 @@ Upload file: `profile-lock-1.6.0.zip` (manifest.json is at the root of the zip).
 
 **Developer / publisher display name:** TMAn Apps
 
-_The name "Sanim Hassan" in the screenshots is demo data._
+_The name "Alex Morgan" in the screenshots is demo data._
 
 **Summary** (from manifest, max 132 chars):
 Lock your Chrome profile with a password. Auto-locks when Windows locks or after inactivity. Shows your name and photo.
@@ -73,6 +73,7 @@ NOTE
 |---|---|---|
 | Store icon | `store-icon-128.png` | 128×128 |
 | Screenshots (the store takes 5) | `v1.6/features/1-touch-unlock-en.png`, `v1.6/features/2-auto-lock-en.png`, `v1.6/features/3-locked-sites-en.png`, `v1.6/features/4-panic-mode-en.png`, `v1.6/features/5-activity-en.png` | 1280×800 |
+| Promo video (optional) | https://www.youtube.com/watch?v=ndcqNIISiro | YouTube link |
 | Marquee promo tile (optional) | `v1.6/promo-marquee-1400x560.png` | 1400×560 |
 | Small promo tile | `promo-small-440x280.png` | 440×280 |
 
