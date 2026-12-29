@@ -18,7 +18,8 @@ There are **two separate passwords**:
 | **Profile password** | Unlocks your Chrome profile | Lock page, the first time the extension starts |
 | **Folder password** | Unlocks the `C:\ProfileLock` folder so you can edit or delete it | `FolderLock.bat`, the first time you lock the folder |
 
-You may use the same password for both, but write them down somewhere safe — **neither can be recovered**.
+You may use the same password for both, but write them down somewhere safe. The folder password **cannot be recovered**;
+the profile password can be reset only if you set a recovery question (Settings → *Unlocking*).
 
 ## Building the Web Store package
 Zip the **contents** of `extension\` (so `manifest.json` is at the top of the zip), for example in PowerShell:
@@ -50,8 +51,14 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Always locks | When the profile opens, and when all Chrome windows are closed |
 | Lock when Windows is locked | Toggle in the extension popup (on by default) |
 | Lock after inactivity | Toggle in the popup, and set the time: 1–1440 minutes (default 10) |
-| Change profile password | Popup → ⚙ Settings → *Password* (only while unlocked) |
-| Name & photo on the lock page | Popup → ⚙ Settings → *Lock screen* |
+| Lock when Chrome is minimized | ⚙ Settings → *Auto-lock* (off by default) |
+| Quick hide | `Alt+Shift+X` or the eye button in the popup: locks, minimizes Chrome and shows only a clock with a neutral text. Click or press any key to get the password box back |
+| Unlock with fingerprint, face or PIN | ⚙ Settings → *Unlocking* (needs Windows Hello or Touch ID) |
+| Change profile password | ⚙ Settings → *Unlocking* (only while unlocked) |
+| Recovery question | ⚙ Settings → *Unlocking*. Then **Forgot password?** appears on the lock page |
+| Lock single sites | ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock |
+| See wrong attempts | A red number appears on the toolbar icon after unlocking; details in ⚙ Settings → *Activity* |
+| Name, photo & theme of the lock page | ⚙ Settings → *Lock screen* |
 | Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
 
 While the profile is locked, every tab, new window, `chrome://extensions` and `chrome://settings` is sent to the
@@ -84,11 +91,15 @@ While locked, the folder is owned by Administrators and normal users can only re
 admin — can delete, rename, move or edit it until it is unlocked. Unlocking needs **admin permission + the folder password**.
 
 ## Forgot your profile password?
-Unlock the folder (see above), then rename or delete `C:\ProfileLock\extension` and restart Chrome.
+If you set a recovery question, click **Forgot password?** on the lock page, answer it and choose a new password.
+
+Otherwise: unlock the folder (see above), then rename or delete `C:\ProfileLock\extension` and restart Chrome.
 Chrome can no longer load the extension, so the profile opens unlocked. Remove *Profile Lock* from
 `chrome://extensions`, then install it again and set a new password.
 
 ## ⚠️ Limits — please read
+- Anyone who knows the answer to your recovery question, or can use Windows Hello / Touch ID on your computer account,
+  can unlock the profile. Both are off until you turn them on.
 - This stops family members, coworkers and other casual users. It is **not** unbreakable: someone experienced can
   get around it with a Windows admin account, another Chrome profile / Guest mode, or by editing Chrome's data folder.
 - For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it

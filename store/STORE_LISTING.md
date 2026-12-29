@@ -1,7 +1,7 @@
 # Chrome Web Store — listing text (copy & paste)
 
 ## Package
-Upload file: `profile-lock-1.3.0.zip` (manifest.json is at the root of the zip).
+Upload file: `profile-lock-1.4.0.zip` (manifest.json is at the root of the zip).
 
 ## Store listing tab
 **Name:** Profile Lock
@@ -31,13 +31,26 @@ AUTO-LOCK — YOU DECIDE
 • Locks automatically every time the profile is opened and when all windows are closed.
 • Lock when Windows is locked (Win+L, sleep, screen lock) — on or off.
 • Lock after a period of inactivity — on or off, with a time you choose (1 minute to 24 hours).
+• Lock when Chrome is minimized (optional).
 • Lock instantly with the Alt+Shift+L shortcut or the "Lock now" button.
 
 YOUR LOCK SCREEN
 • Shows your name and photo, with the current time and date.
+• Four themes.
 • English and Bangla (বাংলা) interface.
 
+MORE WAYS TO UNLOCK (OPTIONAL)
+• Fingerprint, face or PIN with Windows Hello or Touch ID.
+• A recovery question, in case you forget your password.
+
+QUICK HIDE
+• Alt+Shift+X locks the profile, minimizes Chrome and shows only a clock with a neutral text.
+
+LOCKED SITES
+• Choose sites that ask for your password even while the profile is unlocked.
+
 SECURITY
+• See how many wrong attempts were made while you were away, and when.
 • Other extensions are turned off while the profile is locked (optional), so their buttons can't be used.
 • Your password is never stored — only a salted PBKDF2 hash.
 • After 5 wrong attempts, unlocking is paused for 1 minute.
@@ -45,7 +58,7 @@ SECURITY
 
 NOTE
 • Turn on "Allow in Incognito" for Profile Lock, otherwise an Incognito window is not locked.
-• If you forget your password it cannot be recovered.
+• If you forget your password, it can only be reset with a recovery question you set up earlier.
 • Profile Lock protects against casual access. It is not a replacement for a Windows account password.
 ```
 
@@ -63,16 +76,16 @@ Password-protect the user's Chrome profile: show a lock screen on all tabs until
 **Permission justifications:**
 | Permission | Justification |
 |---|---|
-| `storage` | Stores the password hash (never the password), lock state, auto-lock settings, language, and the optional name and photo shown on the lock screen. All data stays on the device. |
-| `tabs` | Needed to send every open and newly opened tab to the lock screen while the profile is locked, and to return each tab to its original page after unlocking. |
+| `storage` | Stores the password hash (never the password), lock state, settings, language, the optional name and photo shown on the lock screen, the optional recovery question with a hash of its answer, the public key for Windows Hello / Touch ID unlock, the list of sites the user chose to lock, and the times of recent locks, unlocks and wrong attempts. All data stays on the device. |
+| `tabs` | Needed to send every open and newly opened tab to the lock screen while the profile is locked, and to return each tab to its original page after unlocking. Also used to show the lock screen on the sites the user chose to lock. |
 | `management` | Optional feature (on by default, can be turned off in Settings): while the profile is locked, other extensions are temporarily turned off so their toolbar buttons and popups can't be used to see the user's data. Exactly the extensions that were turned off are turned back on when the user unlocks. |
 | `idle` | Detects when the computer is locked or inactive, so the profile can auto-lock if the user turned that option on. |
 
 **Remote code:** No, I am not using remote code. (All code is inside the package.)
 
-**Data usage:** The extension does not collect or transmit any user data. The name, photo and
-password hash entered by the user are stored only in Chrome's local extension storage on the user's
-device and are never sent anywhere.
+**Data usage:** The extension does not collect or transmit any user data. Everything the user enters
+(see `storage` above) is stored only in Chrome's local extension storage on the user's
+device and is never sent anywhere.
 - Tick **none** of the data-type boxes (nothing is collected/transmitted).
 - Tick all three certifications (not sold to third parties, not used for unrelated purposes, not used for creditworthiness/lending).
 

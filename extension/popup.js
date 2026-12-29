@@ -13,6 +13,9 @@ function renderHeader() {
   $('name').classList.toggle('placeholder', !st.profileName);
   $('status').textContent = t(st.locked ? 'statusLocked' : 'statusUnlocked');
   $('status').className = 'pill ' + (st.locked ? 'red' : 'green');
+  $('hideBtn').title = $('hideBtn').ariaLabel = t('hideNow');
+  $('missed').hidden = !st.missed;
+  $('missedText').textContent = t('missed', { n: st.missed });
 }
 
 (async () => {
@@ -22,9 +25,12 @@ function renderHeader() {
   if (st.locked) { $('lockedView').hidden = false; $('openSettings').hidden = true; return; }
   $('unlockedView').hidden = false;
   initAutoLock(st, say);
+  if (st.missed) send({ type: 'seenMissed' });
 })();
 
 initLangSwitch(() => renderHeader());
 $('lockBtn').onclick = async () => { await send({ type: 'lock' }); window.close(); };
+$('hideBtn').onclick = async () => { await send({ type: 'quickHide' }); window.close(); };
+$('missed').onclick = () => { chrome.tabs.create({ url: 'options.html#activity' }); window.close(); };
 $('openSettings').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
 $('name').onclick = () => { if (!st.locked && !st.profileName) { chrome.runtime.openOptionsPage(); window.close(); } };

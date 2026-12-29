@@ -36,6 +36,15 @@
           <button id="saveProfile" class="primary" data-i18n="save"></button>
         </div>
       </div>
+      <div class="row static split">
+        <span><b data-i18n="theme"></b></span>
+        <div class="themes" id="themes">
+          <button data-theme="" data-name="themeMidnight"></button>
+          <button data-theme="ocean" data-name="themeOcean"></button>
+          <button data-theme="forest" data-name="themeForest"></button>
+          <button data-theme="sunset" data-name="themeSunset"></button>
+        </div>
+      </div>
     </section>
 
     <!-- Auto-lock -->
@@ -44,6 +53,10 @@
       <label class="row">
         <span><b data-i18n="screenLockOpt"></b><small data-i18n="screenLockHint"></small></span>
         <input id="screenLock" type="checkbox" class="switch">
+      </label>
+      <label class="row">
+        <span><b data-i18n="minimizeOpt"></b><small data-i18n="minimizeHint"></small></span>
+        <input id="minimize" type="checkbox" class="switch">
       </label>
       <label class="row">
         <span><b data-i18n="idleOpt"></b><small data-i18n="idleHint"></small></span>
@@ -61,6 +74,54 @@
       </div>
     </section>
 
+    <!-- Unlocking -->
+    <section class="panel">
+      <h2 data-i18n="secUnlock"></h2>
+      <label class="row">
+        <span><b data-i18n="helloOpt"></b><small id="helloHint" data-i18n="helloHint"></small></span>
+        <input id="hello" type="checkbox" class="switch">
+      </label>
+      <details>
+        <summary class="row"><span><b data-i18n="changePassword"></b></span></summary>
+        <div class="pw-grid">
+          <input id="oldPw" type="password" data-i18n-ph="oldPw">
+          <input id="newPw" type="password" data-i18n-ph="newPw">
+          <button id="changePw" class="secondary" data-i18n="change"></button>
+        </div>
+        <p class="hint" data-i18n="pwHint"></p>
+      </details>
+      <details>
+        <summary class="row"><span><b data-i18n="recOpt"></b><small data-i18n="recHint"></small></span><em id="recState" class="state"></em></summary>
+        <div class="pw-grid">
+          <input id="recQ" type="text" maxlength="120" data-i18n-ph="recQuestionPh">
+          <input id="recA" type="text" autocomplete="off" data-i18n-ph="recAnswer">
+          <button id="saveRec" class="secondary" data-i18n="save"></button>
+        </div>
+        <p class="hint" data-i18n="recWarn"></p>
+        <button id="removeRec" class="link danger" data-i18n="remove"></button>
+      </details>
+    </section>
+
+    <!-- Quick hide -->
+    <section class="panel">
+      <h2 data-i18n="secHide"></h2>
+      <p class="hint" data-i18n="hideHint"></p>
+      <label class="field"><span data-i18n="hideText"></span>
+        <input id="decoyText" type="text" maxlength="60" data-i18n-ph="decoyDefault">
+      </label>
+    </section>
+
+    <!-- Locked sites -->
+    <section class="panel">
+      <h2 data-i18n="secSites"></h2>
+      <p class="hint" data-i18n="sitesHint"></p>
+      <form id="siteForm" class="add-row">
+        <input id="site" type="text" autocomplete="off" spellcheck="false" data-i18n-ph="sitePh">
+        <button class="secondary" data-i18n="add"></button>
+      </form>
+      <div id="sites" class="tags"></div>
+    </section>
+
     <!-- Protection -->
     <section class="panel">
       <h2 data-i18n="secProtection"></h2>
@@ -75,20 +136,31 @@
       </div>
     </section>
 
-    <!-- Password -->
-    <section class="panel">
-      <h2 data-i18n="secPassword"></h2>
-      <div class="pw-grid">
-        <input id="oldPw" type="password" data-i18n-ph="oldPw">
-        <input id="newPw" type="password" data-i18n-ph="newPw">
-        <button id="changePw" class="secondary" data-i18n="change"></button>
+    <!-- Activity -->
+    <section class="panel" id="activity">
+      <div class="panel-head">
+        <h2 data-i18n="secActivity"></h2>
+        <button id="clearLog" class="link" data-i18n="clear"></button>
       </div>
-      <p class="hint" data-i18n="pwHint"></p>
+      <ul id="log" class="log"></ul>
     </section>
   </main>
 
+  <!-- Asks for the password before changes that add a way in -->
+  <dialog id="confirm">
+    <form id="confirmForm">
+      <b data-i18n="confirmTitle"></b>
+      <input id="confirmPw" type="password" data-i18n-ph="password">
+      <p id="confirmErr" class="err small" role="alert"></p>
+      <div class="dialog-btns">
+        <button type="button" id="confirmNo" class="secondary" data-i18n="cancel"></button>
+        <button type="submit" id="confirmYes" data-i18n="ok"></button>
+      </div>
+    </form>
+  </dialog>
   <div id="toast" class="toast"></div>
   <script src="i18n.js"></script>
+  <script src="hello.js"></script>
   <script src="autolock.js"></script>
   <script src="options.js"></script>
 </body>
