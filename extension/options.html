@@ -11,14 +11,20 @@
     <div class="lang-switch"><button data-lang="en">English</button><button data-lang="bn">বাংলা</button></div>
   </header>
 
+  <div class="s-body">
+  <nav class="s-nav" id="nav">
+    <a href="#screen" data-i18n="secProfile"></a>
+    <a href="#auto" data-i18n="secAutoLock"></a>
+    <a href="#unlock" data-i18n="secUnlock"></a>
+    <a href="#panic" data-i18n="secHide"></a>
+    <a href="#sites" data-i18n="secSites"></a>
+    <a href="#protect" data-i18n="secProtection"></a>
+    <a href="#activity" data-i18n="secActivity"></a>
+  </nav>
   <main class="s-main">
-    <div class="s-title">
-      <h1 data-i18n="settingsTitle"></h1>
-      <p class="muted" data-i18n="settingsSub"></p>
-    </div>
 
     <!-- Lock screen profile -->
-    <section class="panel">
+    <section class="panel" id="screen">
       <h2 data-i18n="secProfile"></h2>
       <div class="profile-grid">
         <div class="photo-col">
@@ -43,12 +49,14 @@
           <button data-theme="ocean" data-name="themeOcean"></button>
           <button data-theme="forest" data-name="themeForest"></button>
           <button data-theme="sunset" data-name="themeSunset"></button>
+          <button data-theme="neon" data-name="themeNeon"></button>
+          <button data-theme="light" data-name="themeLight"></button>
         </div>
       </div>
     </section>
 
     <!-- Auto-lock -->
-    <section class="panel">
+    <section class="panel" id="auto">
       <h2 data-i18n="secAutoLock"></h2>
       <label class="row">
         <span><b data-i18n="screenLockOpt"></b><small data-i18n="screenLockHint"></small></span>
@@ -57,6 +65,10 @@
       <label class="row">
         <span><b data-i18n="minimizeOpt"></b><small data-i18n="minimizeHint"></small></span>
         <input id="minimize" type="checkbox" class="switch">
+      </label>
+      <label class="row">
+        <span><b data-i18n="leaveOpt"></b><small data-i18n="leaveHint"></small></span>
+        <input id="leave" type="checkbox" class="switch">
       </label>
       <label class="row">
         <span><b data-i18n="idleOpt"></b><small data-i18n="idleHint"></small></span>
@@ -75,7 +87,7 @@
     </section>
 
     <!-- Unlocking -->
-    <section class="panel">
+    <section class="panel" id="unlock">
       <h2 data-i18n="secUnlock"></h2>
       <label class="row">
         <span><b data-i18n="helloOpt"></b><small id="helloHint" data-i18n="helloHint"></small></span>
@@ -88,7 +100,12 @@
           <input id="newPw" type="password" data-i18n-ph="newPw">
           <button id="changePw" class="secondary" data-i18n="change"></button>
         </div>
+        <div class="strength" data-for="newPw"><i></i></div>
         <p class="hint" data-i18n="pwHint"></p>
+      </details>
+      <details>
+        <summary class="row"><span><b data-i18n="hintOpt"></b><small data-i18n="hintHint"></small></span><em id="hintState" class="state"></em></summary>
+        <input id="hint" type="text" maxlength="60" autocomplete="off" data-i18n-ph="hintPh">
       </details>
       <details>
         <summary class="row"><span><b data-i18n="recOpt"></b><small data-i18n="recHint"></small></span><em id="recState" class="state"></em></summary>
@@ -100,39 +117,63 @@
         <p class="hint" data-i18n="recWarn"></p>
         <button id="removeRec" class="link danger" data-i18n="remove"></button>
       </details>
+      <details>
+        <summary class="row"><span><b data-i18n="resetOpt"></b><small data-i18n="resetHint"></small></span><em id="resetState" class="state"></em></summary>
+        <div class="chips" id="resetDays">
+          <button data-days="0" class="chip" data-i18n="off"></button>
+          <button data-days="1" class="chip" data-i18n="d1"></button>
+          <button data-days="2" class="chip" data-i18n="d2"></button>
+          <button data-days="3" class="chip" data-i18n="d3"></button>
+          <button data-days="7" class="chip" data-i18n="d7"></button>
+        </div>
+        <p class="hint" data-i18n="resetWarn"></p>
+      </details>
     </section>
 
-    <!-- Quick hide -->
-    <section class="panel">
+    <!-- Panic mode -->
+    <section class="panel" id="panic">
       <h2 data-i18n="secHide"></h2>
       <p class="hint" data-i18n="hideHint"></p>
-      <label class="field"><span data-i18n="hideText"></span>
-        <input id="decoyText" type="text" maxlength="60" data-i18n-ph="decoyDefault">
-      </label>
+      <div class="field"><span data-i18n="hideText"></span>
+        <div class="chips" id="decoyPresets">
+          <button class="chip" data-i18n="decoyDefault"></button>
+          <button class="chip" data-i18n="decoy2"></button>
+          <button class="chip" data-i18n="decoy3"></button>
+        </div>
+        <input id="decoyText" type="text" maxlength="60" data-i18n-ph="decoyPh">
+      </div>
+      <div class="row static split">
+        <span><b data-i18n="shortcutKey"></b><small id="panicKey"></small></span>
+        <button id="keys" class="secondary fit" data-i18n="changeKey"></button>
+      </div>
     </section>
 
     <!-- Locked sites -->
-    <section class="panel">
+    <section class="panel" id="sites">
       <h2 data-i18n="secSites"></h2>
       <p class="hint" data-i18n="sitesHint"></p>
       <form id="siteForm" class="add-row">
         <input id="site" type="text" autocomplete="off" spellcheck="false" data-i18n-ph="sitePh">
         <button class="secondary" data-i18n="add"></button>
       </form>
-      <div id="sites" class="tags"></div>
+      <div id="siteList" class="tags"></div>
     </section>
 
     <!-- Protection -->
-    <section class="panel">
+    <section class="panel" id="protect">
       <h2 data-i18n="secProtection"></h2>
       <label class="row">
         <span><b data-i18n="otherExtOpt"></b><small data-i18n="otherExtHint"></small></span>
         <input id="otherExt" type="checkbox" class="switch">
       </label>
+      <div class="row static">
+        <span><b data-i18n="incogOpt"></b><small data-i18n="incogHint"></small></span>
+        <em id="incogState" class="state"></em>
+        <button id="incogBtn" class="secondary fit" data-i18n="open"></button>
+      </div>
       <div class="note">
         <b data-i18n="extraTitle"></b>
         <p data-i18n="extraBody"></p>
-        <p data-i18n="incogTip"></p>
       </div>
     </section>
 
@@ -142,9 +183,17 @@
         <h2 data-i18n="secActivity"></h2>
         <button id="clearLog" class="link" data-i18n="clear"></button>
       </div>
+      <div class="chips" id="logFilter">
+        <button class="chip" data-f="" data-i18n="fAll"></button>
+        <button class="chip" data-f="unlock" data-i18n="fUnlock"></button>
+        <button class="chip" data-f="fail" data-i18n="fFail"></button>
+        <button class="chip" data-f="lock" data-i18n="fLock"></button>
+      </div>
       <ul id="log" class="log"></ul>
     </section>
+    <p class="s-foot muted" data-i18n="settingsSub"></p>
   </main>
+  </div>
 
   <!-- Asks for the password before changes that add a way in -->
   <dialog id="confirm">
@@ -161,6 +210,7 @@
   <div id="toast" class="toast"></div>
   <script src="i18n.js"></script>
   <script src="hello.js"></script>
+  <script src="strength.js"></script>
   <script src="autolock.js"></script>
   <script src="options.js"></script>
 </body>

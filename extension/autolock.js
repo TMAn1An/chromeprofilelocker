@@ -8,7 +8,7 @@ function initAutoLock(st, onSaved) {
     $('autoMin').value = s.autoLockMin;
     $('idleBox').classList.toggle('off', !s.autoLockEnabled);
     $('autoMin').disabled = !s.autoLockEnabled;
-    document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active', +b.dataset.m === s.autoLockMin));
+    document.querySelectorAll('.chip[data-m]').forEach((b) => b.classList.toggle('active', +b.dataset.m === s.autoLockMin));
   }
   async function save() {
     const r = await chrome.runtime.sendMessage({
@@ -24,7 +24,7 @@ function initAutoLock(st, onSaved) {
   $('screenLock').onchange = save;
   $('idleOn').onchange = save;
   $('autoMin').onchange = save;
-  document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { $('autoMin').value = b.dataset.m; save(); }));
+  document.querySelectorAll('.chip[data-m]').forEach((b) => (b.onclick = () => { $('autoMin').value = b.dataset.m; save(); }));
   render(st);
 }
 

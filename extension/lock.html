@@ -8,7 +8,10 @@
 <body class="lock">
   <div class="lang-switch corner"><button data-lang="en">English</button><button data-lang="bn">বাংলা</button></div>
   <div class="clock"><div id="time"></div><div id="date"></div></div>
-  <p id="decoyText" class="decoy-text" hidden></p>
+  <div id="decoy" class="decoy-box" hidden>
+    <p id="decoyText"></p>
+    <button id="resume" class="link" data-i18n="resume"></button>
+  </div>
   <main id="card" class="card" hidden>
     <div id="avatar" class="avatar"></div>
     <h1 id="title"></h1>
@@ -21,15 +24,20 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
         </button>
       </div>
+      <div id="strength" class="strength" data-for="pw" hidden><i></i></div>
       <input id="pw2" type="password" data-i18n-ph="repeatPassword" hidden>
       <button id="btn" type="submit"></button>
       <button id="helloBtn" type="button" class="secondary" data-i18n="helloUnlock" hidden></button>
     </form>
     <p id="msg" class="err" role="alert"></p>
+    <p id="hint" class="hint" hidden></p>
+    <button id="resetBtn" class="secondary" hidden></button>
+    <p id="resetNote" class="hint" hidden></p>
     <button id="forgot" class="link" hidden></button>
   </main>
   <script src="i18n.js"></script>
   <script src="hello.js"></script>
+  <script src="strength.js"></script>
   <script src="lock.js"></script>
 </body>
 </html>

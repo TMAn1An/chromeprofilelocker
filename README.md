@@ -19,7 +19,7 @@ There are **two separate passwords**:
 | **Folder password** | Unlocks the `C:\ProfileLock` folder so you can edit or delete it | `FolderLock.bat`, the first time you lock the folder |
 
 You may use the same password for both, but write them down somewhere safe. The folder password **cannot be recovered**;
-the profile password can be reset only if you set a recovery question (Settings → *Unlocking*).
+the profile password can be reset only if you turned on a recovery option (Settings → *Unlocking*).
 
 ## Building the Web Store package
 Zip the **contents** of `extension\` (so `manifest.json` is at the top of the zip), for example in PowerShell:
@@ -35,7 +35,8 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 4. Click **Load unpacked** and select `C:\ProfileLock\extension`.
 5. A lock page opens. Set your **profile password** and click **Save & unlock**.
 6. On `chrome://extensions`, click **Details** under *Profile Lock* and turn on **Allow in Incognito**.
-   Without this, someone could open an Incognito window to get around the lock.
+   Without this, someone could open an Incognito window to get around the lock. Chrome can't show the lock page in
+   Incognito, so locked Incognito tabs show a blocked page instead; unlock from a normal window.
 7. *(Optional)* Pin the extension: click the puzzle-piece icon in the toolbar → pin *Profile Lock*.
 8. Click the extension icon → **⚙ Settings** → choose your photo, type your name → **Save**,
    and pick your auto-lock settings.
@@ -52,11 +53,15 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Lock when Windows is locked | Toggle in the extension popup (on by default) |
 | Lock after inactivity | Toggle in the popup, and set the time: 1–1440 minutes (default 10) |
 | Lock when Chrome is minimized | ⚙ Settings → *Auto-lock* (off by default) |
-| Quick hide | `Alt+Shift+X` or the eye button in the popup: locks, minimizes Chrome and shows only a clock with a neutral text. Click or press any key to get the password box back |
-| Unlock with fingerprint, face or PIN | ⚙ Settings → *Unlocking* (needs Windows Hello or Touch ID) |
+| Lock when you leave Chrome | ⚙ Settings → *Auto-lock* (off by default): locks 10 seconds after you switch to another app or Chrome profile |
+| **Panic mode** | `Ctrl+Shift+X` or the red **Panic** button in the popup: locks, stops all sound, minimizes Chrome and shows only a clock with a neutral text (*Session paused*, *System maintenance*, *Meeting notes* or your own). Click **Resume session** or press any key to get the password box |
+| Unlock with fingerprint, face or PIN | ⚙ Settings → *Unlocking* (needs Windows Hello or Touch ID). The prompt opens by itself when you come back to the lock page |
 | Change profile password | ⚙ Settings → *Unlocking* (only while unlocked) |
 | Recovery question | ⚙ Settings → *Unlocking*. Then **Forgot password?** appears on the lock page |
-| Lock single sites | ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock |
+| Password hint | ⚙ Settings → *Unlocking*: shown on the lock page after 3 wrong attempts |
+| Reset after a wait | ⚙ Settings → *Unlocking* (off by default): ask for a reset on the lock page, then set a new password after 1, 2, 3 or 7 days. Any unlock cancels it |
+| Lock single sites | **+ Lock this site** in the popup, or ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock |
+| Change the shortcuts | `chrome://extensions/shortcuts` |
 | See wrong attempts | A red number appears on the toolbar icon after unlocking; details in ⚙ Settings → *Activity* |
 | Name, photo & theme of the lock page | ⚙ Settings → *Lock screen* |
 | Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
@@ -99,7 +104,8 @@ Chrome can no longer load the extension, so the profile opens unlocked. Remove *
 
 ## ⚠️ Limits — please read
 - Anyone who knows the answer to your recovery question, or can use Windows Hello / Touch ID on your computer account,
-  can unlock the profile. Both are off until you turn them on.
+  can unlock the profile. With *Reset after a wait*, so can anyone who keeps the computer that long or changes its clock.
+  All three are off until you turn them on.
 - This stops family members, coworkers and other casual users. It is **not** unbreakable: someone experienced can
   get around it with a Windows admin account, another Chrome profile / Guest mode, or by editing Chrome's data folder.
 - For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it

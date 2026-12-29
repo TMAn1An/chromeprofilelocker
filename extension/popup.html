@@ -18,10 +18,8 @@
   <div id="unlockedView" hidden>
     <button id="missed" class="alert" hidden><span id="missedText"></span><u data-i18n="view"></u></button>
     <div class="actions">
-      <button id="lockBtn" class="primary big">🔒 <span data-i18n="lockNow"></span><kbd>Alt+Shift+L</kbd></button>
-      <button id="hideBtn" class="secondary icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>
-      </button>
+      <button id="lockBtn" class="primary big">🔒 <span data-i18n="lockNow"></span><kbd id="lockKey"></kbd></button>
+      <button id="panicBtn" class="panic" data-i18n="panic"></button>
     </div>
 
     <section class="panel">
@@ -45,11 +43,14 @@
         <div class="custom"><input id="autoMin" type="number" min="1" max="1440"><span data-i18n="minutes"></span></div>
       </div>
     </section>
+
+    <div id="tip" class="tip" hidden><button id="tipText" class="link"></button><button id="tipClose" class="link">×</button></div>
   </div>
   <p id="lockedView" class="muted center" data-i18n="lockedNow" hidden></p>
 
   <footer class="p-foot">
     <span id="msg" class="small"></span>
+    <button id="siteBtn" class="link" hidden></button>
     <button id="openSettings" class="link">⚙ <span data-i18n="settings"></span></button>
   </footer>
   <script src="i18n.js"></script>

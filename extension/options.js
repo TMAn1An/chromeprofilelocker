@@ -69,14 +69,14 @@ function renderTheme(theme) {
 }
 
 function renderRecovery() {
-  $('recState').textContent = t(st.recoveryQuestion ? 'on' : 'off');
+  renderStates();
   $('recQ').value = st.recoveryQuestion;
   $('recA').value = '';
   $('removeRec').hidden = !st.recoveryQuestion;
 }
 
 function renderSites() {
-  $('sites').replaceChildren(...st.lockedSites.map((site) => {
+  $('siteList').replaceChildren(...st.lockedSites.map((site) => {
     const tag = document.createElement('span');
     const x = document.createElement('button');
     x.className = 'link danger'; x.textContent = '×'; x.title = x.ariaLabel = t('remove') + ' ' + site;
@@ -91,26 +91,50 @@ function renderSites() {
   }));
 }
 
-const LOG_TEXT = { unlock: 'actUnlock', hello: 'actHello', recover: 'actRecover', lock: 'actLock', fail: 'actFail' };
+const LOG_TEXT = { unlock: 'actUnlock', hello: 'actHello', recover: 'actRecover', lock: 'actLock', fail: 'actFail',
+  reset: 'actReset', resetAsk: 'actResetAsk' };
+const LOG_FILTER = { unlock: ['unlock', 'hello', 'recover'], fail: ['fail', 'reset', 'resetAsk'], lock: ['lock'] };
+let logFilter = '';
 async function renderLog() {
-  const { log = [] } = await send({ type: 'activity' });
+  const all = (await send({ type: 'activity' })).log || [];
+  const log = logFilter ? all.filter((e) => LOG_FILTER[logFilter].includes(e.type)) : all;
+  document.querySelectorAll('#logFilter button').forEach((b) => b.classList.toggle('active', b.dataset.f === logFilter));
   const fmt = new Intl.DateTimeFormat(LANG === 'bn' ? 'bn-BD' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
-  $('clearLog').hidden = !log.length;
+  $('clearLog').hidden = !all.length;
   $('log').replaceChildren(...(log.length ? log : [null]).map((e) => {
     const li = document.createElement('li');
     if (!e) { li.textContent = t('actEmpty'); return li; }
     const what = document.createElement('span'), when = document.createElement('time');
-    what.textContent = t(LOG_TEXT[e.type]);
+    what.textContent = t(LOG_TEXT[e.type]) + (e.why ? ' · ' + t('why' + e.why[0].toUpperCase() + e.why.slice(1)) : '');
     when.textContent = fmt.format(e.at);
-    if (e.type === 'fail') li.className = 'err';
+    if (LOG_FILTER.fail.includes(e.type)) li.className = 'err';
     li.append(what, when);
     return li;
   }));
 }
 
+// The small On / Off words, and everything else whose text depends on the settings
+function renderStates() {
+  $('recState').textContent = t(st.recoveryQuestion ? 'on' : 'off');
+  $('hintState').textContent = t(st.hint ? 'on' : 'off');
+  $('resetState').textContent = t(st.resetDays ? 'd' + st.resetDays : 'off');
+  document.querySelectorAll('#resetDays button').forEach((b) => b.classList.toggle('active', +b.dataset.days === st.resetDays));
+  $('incogState').textContent = t(st.incognito ? 'on' : 'off');
+  $('panicKey').textContent = st.panicKey || t('noShortcut');
+  document.querySelectorAll('#decoyPresets button').forEach((b, i) =>
+    b.classList.toggle('active', st.decoyText ? b.textContent === st.decoyText : i === 0));
+}
+
+// One section at a time, chosen by the address (#auto, #panic, …)
+function showSection() {
+  const id = document.querySelector(`#nav a[href="${location.hash}"]`) ? location.hash.slice(1) : 'screen';
+  document.querySelectorAll('.s-main > .panel').forEach((p) => (p.hidden = p.id !== id));
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.hash === '#' + id));
+}
+
 function renderTexts() {
   renderTheme(st.theme);
-  $('recState').textContent = t(st.recoveryQuestion ? 'on' : 'off');
+  renderStates();
   if (!st.hello && !st.helloReady) $('helloHint').textContent = t('helloNone');
   renderSites();
   renderLog();
@@ -121,11 +145,15 @@ let st;
   st = await send({ type: 'status' });
   if (st.locked) return; // the background script sends this tab to the lock screen
   st.helloReady = await Hello.available();
+  st.incognito = await chrome.extension.isAllowedIncognitoAccess();
+  st.panicKey = (await chrome.commands.getAll()).find((c) => c.name === 'quick-hide')?.shortcut;
   setLang(st.lang);
   $('name').value = st.profileName || '';
   photo = st.profilePhoto || '';
   $('otherExt').checked = st.blockOtherExt;
   $('minimize').checked = st.lockOnMinimize;
+  $('leave').checked = st.lockOnLeave;
+  $('hint').value = st.hint;
   $('decoyText').value = st.decoyText;
   $('hello').checked = st.hello;
   $('hello').disabled = !st.hello && !st.helloReady;
@@ -133,9 +161,11 @@ let st;
   renderRecovery();
   renderTexts();
   initAutoLock(st, toast);
-  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 })();
 
+showSection();
+addEventListener('hashchange', showSection);
+initStrength();
 initLangSwitch(renderTexts);
 chrome.storage.onChanged.addListener((c) => { if (c.log && st && !st.locked) renderLog(); });
 $('name').oninput = renderAvatar;
@@ -156,7 +186,27 @@ document.querySelectorAll('#themes button').forEach((b) => (b.onclick = async ()
 }));
 $('otherExt').onchange = () => setPref('blockOtherExt', $('otherExt').checked);
 $('minimize').onchange = () => setPref('lockOnMinimize', $('minimize').checked);
-$('decoyText').onchange = () => setPref('decoyText', $('decoyText').value);
+$('leave').onchange = () => setPref('lockOnLeave', $('leave').checked);
+
+async function saveDecoy(text) {
+  if (!(await setPref('decoyText', text))) return;
+  st.decoyText = $('decoyText').value = text.trim();
+  renderStates();
+}
+$('decoyText').onchange = () => saveDecoy($('decoyText').value);
+document.querySelectorAll('#decoyPresets button').forEach((b, i) => (b.onclick = () => saveDecoy(i ? b.textContent : '')));
+$('hint').onchange = async () => {
+  if (await setPref('hint', $('hint').value)) { st.hint = $('hint').value.trim(); renderStates(); }
+};
+document.querySelectorAll('#resetDays button').forEach((b) => (b.onclick = async () => {
+  const days = +b.dataset.days;
+  const password = days ? await askPassword() : '';
+  if (days && !password) return;
+  if (report(await send({ type: 'saveReset', days, password }))) { st.resetDays = days; renderStates(); }
+}));
+$('keys').onclick = () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+$('incogBtn').onclick = () => chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
+document.querySelectorAll('#logFilter button').forEach((b) => (b.onclick = () => { logFilter = b.dataset.f; renderLog(); }));
 
 $('hello').onchange = async () => {
   if (!$('hello').checked) { report(await send({ type: 'helloOff' })); return; }
@@ -170,7 +220,10 @@ $('hello').onchange = async () => {
 
 $('changePw').onclick = async () => {
   const r = await send({ type: 'changePassword', oldPassword: $('oldPw').value, newPassword: $('newPw').value });
-  if (report(r, 'pwChanged')) $('oldPw').value = $('newPw').value = '';
+  if (report(r, 'pwChanged')) {
+    $('oldPw').value = $('newPw').value = '';
+    $('newPw').dispatchEvent(new Event('input')); // empty the strength bar
+  }
 };
 
 $('saveRec').onclick = async () => {

@@ -9,6 +9,7 @@ Only on your own device, in Chrome's local extension storage:
 - A salted hash of your password (the password itself is never stored)
 - Whether the profile is locked, and your auto-lock and language settings
 - The name and photo you choose to show on the lock screen (optional)
+- Your password hint (optional)
 - Your recovery question and a salted hash of its answer (optional)
 - If you turn on fingerprint, face or PIN unlock: a public key and an ID for this device. Your fingerprint, face and PIN
   are handled by Windows Hello or Touch ID, and the extension never sees them

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Profile Lock",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Lock your Chrome profile with a password. Auto-locks when Windows locks or after inactivity. Shows your name and photo.",
   "icons": {
     "16": "icons/icon16.png",
@@ -38,9 +38,9 @@
     },
     "quick-hide": {
       "suggested_key": {
-        "default": "Alt+Shift+X"
+        "default": "Ctrl+Shift+X"
       },
-      "description": "Quick hide: lock, minimize and show a neutral screen"
+      "description": "Panic mode: lock, minimize and show a neutral screen"
     }
   },
   "options_ui": {
