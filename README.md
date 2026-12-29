@@ -48,26 +48,31 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Task | How |
 |---|---|
 | Lock now | Extension icon → **Lock now**, or press `Alt+Shift+L` |
-| Unlock | Type your profile password on any lock page — all tabs return to where they were |
+| Unlock | Type your profile password on any lock page. Tabs go back to where they were, normally with half-filled forms and the scroll position kept |
 | Always locks | When the profile opens, and when all Chrome windows are closed |
-| Lock when Windows is locked | Toggle in the extension popup (on by default) |
+| Lock when Windows is locked | Toggle in the extension popup (on by default). Also locks after the computer slept for more than 3 minutes |
 | Lock after inactivity | Toggle in the popup, and set the time: 1–1440 minutes (default 10) |
+| Pause auto-lock | Popup → *Pause auto-lock*: 30 minutes, 1 or 2 hours. Holds the inactivity, minimize and leave locks; a Windows lock still locks |
+| Don't lock during a video or call | ⚙ Settings → *Auto-lock* (off by default): waits until no tab is playing sound |
 | Lock when Chrome is minimized | ⚙ Settings → *Auto-lock* (off by default) |
 | Lock when you leave Chrome | ⚙ Settings → *Auto-lock* (off by default): locks 10 seconds after you switch to another app or Chrome profile |
-| **Panic mode** | `Ctrl+Shift+X` or the red **Panic** button in the popup: locks, stops all sound, minimizes Chrome and shows only a clock with a neutral text (*Session paused*, *System maintenance*, *Meeting notes* or your own). Click **Resume session** or press any key to get the password box |
+| **Panic mode** | `Ctrl+Shift+X` or the red **Panic** button in the popup: locks, stops all sound, minimizes Chrome and shows only a clock with a neutral text (*Session paused*, *System maintenance*, *Meeting notes* or your own) and an optional message. Click **Resume session** or press any key to get the password box |
 | Unlock with fingerprint, face or PIN | ⚙ Settings → *Unlocking* (needs Windows Hello or Touch ID). The prompt opens by itself when you come back to the lock page |
 | Change profile password | ⚙ Settings → *Unlocking* (only while unlocked) |
 | Recovery question | ⚙ Settings → *Unlocking*. Then **Forgot password?** appears on the lock page |
 | Password hint | ⚙ Settings → *Unlocking*: shown on the lock page after 3 wrong attempts |
 | Reset after a wait | ⚙ Settings → *Unlocking* (off by default): ask for a reset on the lock page, then set a new password after 1, 2, 3 or 7 days. Any unlock cancels it |
-| Lock single sites | **+ Lock this site** in the popup, or ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock |
+| Hide the bookmarks bar while locked | ⚙ Settings → *Protection* → *Full screen while locked* (off by default) |
+| Close a locked profile | **Close this profile** on the lock page closes its windows without unlocking |
+| Lock single sites | **+ Lock this site** in the popup, or ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock, or until the last tab of the site is closed if you turn that on |
 | Change the shortcuts | `chrome://extensions/shortcuts` |
-| See wrong attempts | A red number appears on the toolbar icon after unlocking; details in ⚙ Settings → *Activity* |
+| See wrong attempts | Shown with their times right after you unlock (one or two typing mistakes of your own are not). A red number also appears on the toolbar icon; details and a CSV download in ⚙ Settings → *Activity* |
 | Name, photo & theme of the lock page | ⚙ Settings → *Lock screen* |
 | Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
 
 While the profile is locked, every tab, new window, `chrome://extensions` and `chrome://settings` is sent to the
-lock page, so nobody can disable or remove the extension. After 5 wrong passwords, unlocking is blocked for 1 minute.
+lock page, so nobody can disable or remove the extension. After 5 wrong passwords, unlocking is blocked for 1 minute,
+then 5, then 15 minutes if the wrong passwords go on.
 
 ## Chrome's own buttons (DevTools, Gemini, Guest mode)
 An extension cannot control Chrome's own buttons. **DevTools is the biggest risk**: on the lock page it runs
@@ -100,7 +105,8 @@ If you set a recovery question, click **Forgot password?** on the lock page, ans
 
 Otherwise: unlock the folder (see above), then rename or delete `C:\ProfileLock\extension` and restart Chrome.
 Chrome can no longer load the extension, so the profile opens unlocked. Remove *Profile Lock* from
-`chrome://extensions`, then install it again and set a new password.
+`chrome://extensions`, then install it again and set a new password. If your other extensions are still turned off,
+turn them back on there too.
 
 ## ⚠️ Limits — please read
 - Anyone who knows the answer to your recovery question, or can use Windows Hello / Touch ID on your computer account,
@@ -108,6 +114,8 @@ Chrome can no longer load the extension, so the profile opens unlocked. Remove *
   All three are off until you turn them on.
 - This stops family members, coworkers and other casual users. It is **not** unbreakable: someone experienced can
   get around it with a Windows admin account, another Chrome profile / Guest mode, or by editing Chrome's data folder.
+- An extension can only cover pages. While locked, the names in the bookmarks bar, address bar suggestions and Chrome's
+  side panel can still be seen. *Full screen while locked* hides them, but F11 leaves full screen.
 - For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it
   without the password.
 - For the strongest protection: give other people their own **Standard (non-admin) Windows account**, and put a

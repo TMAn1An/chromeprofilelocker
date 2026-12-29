@@ -197,7 +197,9 @@ button.eye { position: absolute; top: 0; right: 0; width: 42px; height: 100%; pa
 button.eye:hover { color: var(--text); filter: none; }
 button.eye:active { transform: none; }
 .eye.on .slash { display: none; }
-#forgot { margin-top: 10px; font-size: 13px; }
+.card-links { display: flex; justify-content: center; gap: 14px; margin-top: 10px; }
+.card-links .link { font-size: 13px; }
+.hint.caps { margin: 0; color: #e0a030; }
 #resetBtn { margin-top: 10px; }
 
 /* password strength */
@@ -278,3 +280,21 @@ body.popup .chips { flex: 1 1 100%; }
 .chip { white-space: nowrap; }
 .card .err:empty { margin: 0; min-height: 0; }
 .card { padding-bottom: 30px; }
+
+/* lock screen: time locked, and the wrong attempts shown after unlocking */
+.pill.since { display: inline-block; margin: -8px 0 16px; background: var(--panel-2); color: var(--muted); font-weight: 600; }
+.alert-icon { width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; font-size: 28px; font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+#alert .log { margin-bottom: 20px; }
+#alert .log li { justify-content: center; }
+.decoy-box p.decoy-msg { max-width: 520px; font-size: 16px; font-weight: 400; }
+.decoy-msg:empty { display: none; }
+
+/* popup and settings: pause, message field, activity buttons */
+.pause { cursor: default; margin-top: 10px; padding: 12px 0 0; }
+.pause .chips { flex: none; }
+.pause .chip { padding: 6px 9px; }
+body.popup .pause .chips { flex: none; }
+body.popup .row small { display: none; } /* a popup can't be taller than 600px */
+.pause .fit { white-space: nowrap; }
+.field.gap { margin-top: 14px; }
+.head-btns { display: flex; gap: 6px; }

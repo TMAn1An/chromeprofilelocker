@@ -42,6 +42,15 @@
         </div>
         <div class="custom"><input id="autoMin" type="number" min="1" max="1440"><span data-i18n="minutes"></span></div>
       </div>
+      <div class="row static split pause">
+        <span><b id="pauseTitle"></b></span>
+        <div class="chips" id="pauseBtns">
+          <button data-p="30" class="chip" data-i18n="m30"></button>
+          <button data-p="60" class="chip" data-i18n="h1"></button>
+          <button data-p="120" class="chip" data-i18n="h2"></button>
+        </div>
+        <button id="pauseEnd" class="secondary fit" data-i18n="pauseEnd"></button>
+      </div>
     </section>
 
     <div id="tip" class="tip" hidden><button id="tipText" class="link"></button><button id="tipClose" class="link">×</button></div>

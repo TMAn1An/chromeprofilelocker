@@ -95,17 +95,19 @@ const LOG_TEXT = { unlock: 'actUnlock', hello: 'actHello', recover: 'actRecover'
   reset: 'actReset', resetAsk: 'actResetAsk' };
 const LOG_FILTER = { unlock: ['unlock', 'hello', 'recover'], fail: ['fail', 'reset', 'resetAsk'], lock: ['lock'] };
 let logFilter = '';
+const getLog = async () => (await send({ type: 'activity' })).log || [];
+const logText = (e) => t(LOG_TEXT[e.type]) + (e.why ? ' · ' + t('why' + e.why[0].toUpperCase() + e.why.slice(1)) : '');
 async function renderLog() {
-  const all = (await send({ type: 'activity' })).log || [];
+  const all = await getLog();
   const log = logFilter ? all.filter((e) => LOG_FILTER[logFilter].includes(e.type)) : all;
   document.querySelectorAll('#logFilter button').forEach((b) => b.classList.toggle('active', b.dataset.f === logFilter));
   const fmt = new Intl.DateTimeFormat(LANG === 'bn' ? 'bn-BD' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
-  $('clearLog').hidden = !all.length;
+  $('clearLog').hidden = $('saveLog').hidden = !all.length;
   $('log').replaceChildren(...(log.length ? log : [null]).map((e) => {
     const li = document.createElement('li');
     if (!e) { li.textContent = t('actEmpty'); return li; }
     const what = document.createElement('span'), when = document.createElement('time');
-    what.textContent = t(LOG_TEXT[e.type]) + (e.why ? ' · ' + t('why' + e.why[0].toUpperCase() + e.why.slice(1)) : '');
+    what.textContent = logText(e);
     when.textContent = fmt.format(e.at);
     if (LOG_FILTER.fail.includes(e.type)) li.className = 'err';
     li.append(what, when);
@@ -153,8 +155,12 @@ let st;
   $('otherExt').checked = st.blockOtherExt;
   $('minimize').checked = st.lockOnMinimize;
   $('leave').checked = st.lockOnLeave;
+  $('full').checked = st.fullLock;
+  $('playing').checked = st.stayWhilePlaying;
+  $('relock').checked = st.relockSites;
   $('hint').value = st.hint;
   $('decoyText').value = st.decoyText;
+  $('decoyMsg').value = st.decoyMsg;
   $('hello').checked = st.hello;
   $('hello').disabled = !st.hello && !st.helloReady;
   renderAvatar();
@@ -187,6 +193,10 @@ document.querySelectorAll('#themes button').forEach((b) => (b.onclick = async ()
 $('otherExt').onchange = () => setPref('blockOtherExt', $('otherExt').checked);
 $('minimize').onchange = () => setPref('lockOnMinimize', $('minimize').checked);
 $('leave').onchange = () => setPref('lockOnLeave', $('leave').checked);
+$('full').onchange = () => setPref('fullLock', $('full').checked);
+$('playing').onchange = () => setPref('stayWhilePlaying', $('playing').checked);
+$('relock').onchange = () => setPref('relockSites', $('relock').checked);
+$('decoyMsg').onchange = () => setPref('decoyMsg', $('decoyMsg').value);
 
 async function saveDecoy(text) {
   if (!(await setPref('decoyText', text))) return;
@@ -243,5 +253,14 @@ $('siteForm').onsubmit = async (e) => {
   e.preventDefault();
   const r = await send({ type: 'addSite', site: $('site').value });
   if (report(r)) { st.lockedSites = r.lockedSites; $('site').value = ''; renderSites(); }
+};
+// A CSV file that opens in Excel (the first character tells it the text is UTF-8)
+$('saveLog').onclick = async () => {
+  const rows = (await getLog()).map((e) => `"${new Date(e.at).toLocaleString('sv-SE')}","${logText(e)}"`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }));
+  a.download = 'profile-lock-activity.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('clearLog').onclick = async () => { await send({ type: 'clearActivity' }); renderLog(); };

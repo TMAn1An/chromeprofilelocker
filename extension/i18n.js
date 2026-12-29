@@ -15,7 +15,7 @@ const STRINGS = {
     errTooShort: 'Password must be at least 4 characters.',
     errWrong: 'Wrong password.',
     errLockout: 'Too many wrong attempts. Try again later.',
-    errLockoutSec: 'Too many wrong attempts. Try again in {s} seconds.',
+    errLockoutTime: 'Too many wrong attempts. Try again in {t}.',
     errAlreadySet: 'A password is already set.',
     errUnlockFirst: 'Unlock the profile first.',
     errOldWrong: 'Current password is wrong.',
@@ -66,18 +66,18 @@ const STRINGS = {
     errTooShort: 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।',
     errWrong: 'ভুল পাসওয়ার্ড।',
     errLockout: 'অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন।',
-    errLockoutSec: 'অনেকবার ভুল হয়েছে। {s} সেকেন্ড পর চেষ্টা করুন।',
+    errLockoutTime: 'অনেকবার ভুল হয়েছে। {t} পর চেষ্টা করুন।',
     errAlreadySet: 'পাসওয়ার্ড আগেই সেট করা আছে।',
     errUnlockFirst: 'আগে প্রোফাইল আনলক করুন।',
     errOldWrong: 'বর্তমান পাসওয়ার্ড ভুল।',
     errRange: 'সময় ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',
     errPhoto: 'এই ছবিটা ব্যবহার করা যায়নি। অন্য ছবি দিন।',
     errSave: 'সেভ হয়নি।',
-    lockNow: 'এখনই লক করুন',
+    lockNow: 'লক করুন',
     shortcut: 'শর্টকাট: Alt+Shift+L',
     lockedNow: 'প্রোফাইল এখন লক করা আছে।',
     autoLock: 'অটো-লক',
-    screenLockOpt: 'Windows লক করলে প্রোফাইলও লক হবে',
+    screenLockOpt: 'Windows লক হলে লক হবে',
     idleOpt: 'কিছুক্ষণ কিছু না করলে লক হবে',
     time: 'সময়:',
     minutes: 'মিনিট',
@@ -306,12 +306,56 @@ Object.assign(STRINGS.bn, {
   lockSite: '{site} লক করুন', siteAdded: '{site} লক হয়েছে',
 });
 
+// v1.6 additions
+Object.assign(STRINGS.en, {
+  lockedFor: 'Locked for {t}',
+  durNow: 'less than a minute', durMin: '{m} min', durHour: '{h} hr {m} min', durDay: '{d} d {h} hr',
+  alertSub: 'Someone tried to unlock this profile while you were away.',
+  decoyMsgLabel: 'Message under it (optional)', decoyMsgPh: 'e.g. Back in 10 minutes',
+  playingOpt: "Don't lock while something is playing",
+  playingHint: 'A video, a call or music in any tab holds the inactivity lock until the sound stops',
+  pauseOpt: 'Pause auto-lock', pausedUntil: 'Auto-lock paused until {when}', pauseEnd: 'End pause', h2: '2 hr',
+  relockOpt: 'Lock a site again when its last tab is closed',
+  relockHint: 'Otherwise it stays open until the profile locks',
+  download: 'Download',
+  errTry: 'Something went wrong. Try again.',
+  capsOn: 'Caps Lock is on',
+  closeProfile: 'Close this profile',
+  fullOpt: 'Full screen while locked',
+  fullHint: 'Hides the address bar and the bookmarks bar behind the lock screen',
+});
+Object.assign(STRINGS.bn, {
+  lockedFor: '{t} ধরে লক',
+  durNow: 'এক মিনিটের কম সময়', durMin: '{m} মিনিট', durHour: '{h} ঘণ্টা {m} মিনিট', durDay: '{d} দিন {h} ঘণ্টা',
+  alertSub: 'আপনি না থাকার সময় কেউ এই প্রোফাইল আনলক করার চেষ্টা করেছে।',
+  decoyMsgLabel: 'নিচের বার্তা (ঐচ্ছিক)', decoyMsgPh: 'যেমন: ১০ মিনিট পর ফিরছি',
+  playingOpt: 'কিছু চললে লক হবে না',
+  playingHint: 'কোনো ট্যাবে ভিডিও, কল বা গান চললে শব্দ থামা পর্যন্ত নিষ্ক্রিয়তার লক অপেক্ষা করবে',
+  pauseOpt: 'অটো-লক থামান', pausedUntil: '{when} পর্যন্ত অটো-লক থেমে আছে', pauseEnd: 'আবার চালু', h2: '২ ঘ.',
+  relockOpt: 'সাইটের শেষ ট্যাব বন্ধ হলে আবার লক হবে',
+  relockHint: 'বন্ধ থাকলে প্রোফাইল লক না হওয়া পর্যন্ত সাইট খোলা থাকবে',
+  download: 'ডাউনলোড',
+  errTry: 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+  capsOn: 'Caps Lock চালু আছে',
+  closeProfile: 'এই প্রোফাইল বন্ধ করুন',
+  fullOpt: 'লক থাকলে ফুল স্ক্রিন',
+  fullHint: 'লক স্ক্রিনের সময় অ্যাড্রেস বার ও বুকমার্ক বার লুকিয়ে রাখে',
+});
+
 let LANG = 'en';
 
 function t(key, vars = {}) {
   let s = STRINGS[LANG][key] ?? STRINGS.en[key] ?? key;
   for (const k in vars) s = s.replaceAll('{' + k + '}', vars[k]);
   return s;
+}
+
+// 754000 → "12 min"
+function duration(ms) {
+  const min = Math.floor(ms / 60000), h = Math.floor(min / 60), d = Math.floor(h / 24);
+  if (min < 1) return t('durNow');
+  if (h < 1) return t('durMin', { m: min });
+  return d < 1 ? t('durHour', { h, m: min % 60 }) : t('durDay', { d, h: h % 24 });
 }
 
 function setLang(lang) {

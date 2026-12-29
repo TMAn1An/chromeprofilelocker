@@ -84,6 +84,10 @@
         </div>
         <div class="custom"><input id="autoMin" type="number" min="1" max="1440"><span data-i18n="minutes"></span></div>
       </div>
+      <label class="row">
+        <span><b data-i18n="playingOpt"></b><small data-i18n="playingHint"></small></span>
+        <input id="playing" type="checkbox" class="switch">
+      </label>
     </section>
 
     <!-- Unlocking -->
@@ -142,6 +146,9 @@
         </div>
         <input id="decoyText" type="text" maxlength="60" data-i18n-ph="decoyPh">
       </div>
+      <label class="field gap"><span data-i18n="decoyMsgLabel"></span>
+        <input id="decoyMsg" type="text" maxlength="120" data-i18n-ph="decoyMsgPh">
+      </label>
       <div class="row static split">
         <span><b data-i18n="shortcutKey"></b><small id="panicKey"></small></span>
         <button id="keys" class="secondary fit" data-i18n="changeKey"></button>
@@ -157,6 +164,10 @@
         <button class="secondary" data-i18n="add"></button>
       </form>
       <div id="siteList" class="tags"></div>
+      <label class="row split">
+        <span><b data-i18n="relockOpt"></b><small data-i18n="relockHint"></small></span>
+        <input id="relock" type="checkbox" class="switch">
+      </label>
     </section>
 
     <!-- Protection -->
@@ -165,6 +176,10 @@
       <label class="row">
         <span><b data-i18n="otherExtOpt"></b><small data-i18n="otherExtHint"></small></span>
         <input id="otherExt" type="checkbox" class="switch">
+      </label>
+      <label class="row">
+        <span><b data-i18n="fullOpt"></b><small data-i18n="fullHint"></small></span>
+        <input id="full" type="checkbox" class="switch">
       </label>
       <div class="row static">
         <span><b data-i18n="incogOpt"></b><small data-i18n="incogHint"></small></span>
@@ -181,7 +196,10 @@
     <section class="panel" id="activity">
       <div class="panel-head">
         <h2 data-i18n="secActivity"></h2>
-        <button id="clearLog" class="link" data-i18n="clear"></button>
+        <span class="head-btns">
+          <button id="saveLog" class="link" data-i18n="download"></button>
+          <button id="clearLog" class="link" data-i18n="clear"></button>
+        </span>
       </div>
       <div class="chips" id="logFilter">
         <button class="chip" data-f="" data-i18n="fAll"></button>

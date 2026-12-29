@@ -25,6 +25,17 @@ async function findTip() {
     return { text: 'tipRecovery', off: 'noRecoveryTip', url: 'options.html#unlock' };
   return null;
 }
+function renderPause() {
+  const on = st.pauseUntil > Date.now();
+  const when = new Date(st.pauseUntil).toLocaleTimeString(LANG === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+  $('pauseTitle').textContent = on ? t('pausedUntil', { when }) : t('pauseOpt');
+  $('pauseBtns').hidden = on;
+  $('pauseEnd').hidden = !on;
+}
+async function pause(minutes) {
+  st.pauseUntil = (await send({ type: 'pause', minutes })).pauseUntil;
+  renderPause();
+}
 const openTab = (url) => { chrome.tabs.create({ url }); window.close(); };
 
 function renderHeader() {
@@ -37,6 +48,7 @@ function renderHeader() {
   $('missedText').textContent = t('missed', { n: st.missed });
   if (site) $('siteBtn').textContent = '+ ' + t('lockSite', { site });
   $('tip').hidden = !tip;
+  renderPause();
   if (tip) { $('tipText').textContent = t(tip.text); $('tipClose').title = $('tipClose').ariaLabel = t('dismiss'); }
 }
 
@@ -58,6 +70,8 @@ function renderHeader() {
 
 initLangSwitch(() => renderHeader());
 $('lockBtn').onclick = async () => { await send({ type: 'lock' }); window.close(); };
+document.querySelectorAll('#pauseBtns button').forEach((b) => (b.onclick = () => pause(+b.dataset.p)));
+$('pauseEnd').onclick = () => pause(0);
 $('panicBtn').onclick = async () => { await send({ type: 'panic' }); window.close(); };
 $('siteBtn').onclick = async () => {
   const r = await send({ type: 'addSite', site });

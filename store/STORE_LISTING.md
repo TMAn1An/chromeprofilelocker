@@ -1,7 +1,7 @@
 # Chrome Web Store — listing text (copy & paste)
 
 ## Package
-Upload file: `profile-lock-1.5.0.zip` (manifest.json is at the root of the zip).
+Upload file: `profile-lock-1.6.0.zip` (manifest.json is at the root of the zip).
 
 ## Store listing tab
 **Name:** Profile Lock
@@ -25,18 +25,22 @@ saved logins or settings when you step away.
 HOW IT WORKS
 • Set a password the first time you install it.
 • While locked, every tab and new window shows the lock screen until the correct password is entered.
-• After unlocking, all your tabs return exactly where they were.
+• After unlocking, your tabs go back to where they were, normally with half-filled forms and the scroll position kept.
+• Every feature is free. No PRO version, no license key, no account.
 
 AUTO-LOCK — YOU DECIDE
 • Locks automatically every time the profile is opened and when all windows are closed.
 • Lock when Windows is locked (Win+L, sleep, screen lock) — on or off.
 • Lock after a period of inactivity — on or off, with a time you choose (1 minute to 24 hours).
 • Lock when Chrome is minimized, or when you switch to another app or Chrome profile (optional).
+• Watching a video or in a call? Pause auto-lock for up to 2 hours, or let it wait until the sound stops.
 • Lock instantly with the Alt+Shift+L shortcut or the "Lock now" button.
 
 YOUR LOCK SCREEN
 • Shows your name and photo, with the current time and date.
 • Six themes, including light.
+• See how long the profile has been locked, and close it without unlocking.
+• Optional full screen, to hide the address bar and bookmarks bar.
 • English and Bangla (বাংলা) interface.
 
 MORE WAYS TO UNLOCK (OPTIONAL)
@@ -44,16 +48,18 @@ MORE WAYS TO UNLOCK (OPTIONAL)
 • A password hint, a recovery question, or a reset after 1 to 7 days, in case you forget your password.
 
 PANIC MODE
-• Ctrl+Shift+X or the Panic button locks the profile, stops all sound, minimizes Chrome and shows only a clock with a neutral text you choose.
+• Ctrl+Shift+X or the Panic button locks the profile, stops all sound, minimizes Chrome and shows only a clock with a neutral text and message you choose.
 
 LOCKED SITES
 • Choose sites that ask for your password even while the profile is unlocked.
+• They can lock again as soon as you close their last tab.
 
 SECURITY
-• See how many wrong attempts were made while you were away, and when.
+• Wrong attempts made while you were away are shown with their times when you unlock.
+• An activity log you can filter and download.
 • Other extensions are turned off while the profile is locked (optional), so their buttons can't be used.
 • Your password is never stored — only a salted PBKDF2 hash.
-• After 5 wrong attempts, unlocking is paused for 1 minute.
+• After 5 wrong attempts, unlocking is paused for 1 minute, then 5, then 15.
 • Everything stays on your computer. No accounts, no servers, no tracking.
 
 NOTE
@@ -62,12 +68,18 @@ NOTE
 • Profile Lock protects against casual access. It is not a replacement for a Windows account password.
 ```
 
-**Graphic assets** (all in this folder):
+**Graphic assets** (in this folder):
 | Field | File | Size |
 |---|---|---|
 | Store icon | `store-icon-128.png` | 128×128 |
-| Screenshots | `screenshot-1-lock.png`, `screenshot-2-settings.png`, `screenshot-3-profile.png` | 1280×800 |
+| Screenshots (the store takes 5) | `v1.6/features/1-touch-unlock-en.png`, `v1.6/features/2-auto-lock-en.png`, `v1.6/features/3-locked-sites-en.png`, `v1.6/features/4-panic-mode-en.png`, `v1.6/features/5-activity-en.png` | 1280×800 |
+| Marquee promo tile (optional) | `v1.6/promo-marquee-1400x560.png` | 1400×560 |
 | Small promo tile | `promo-small-440x280.png` | 440×280 |
+
+Spare screenshots, same size: `v1.6/features/6-themes-en.png` and `v1.6/screenshot-1-lock.png` to `v1.6/screenshot-5-free.png`.
+
+**Posters for social media** (not for the store): `v1.6/poster-en.png`, `v1.6/poster-bn.png` (1080×1350).
+Post them only after version 1.6.0 is live, because older versions don't have everything they show.
 
 ## Privacy practices tab
 **Single purpose:**
@@ -79,6 +91,7 @@ Password-protect the user's Chrome profile: show a lock screen on all tabs until
 | `storage` | Stores the password hash (never the password), lock state, settings, language, the optional name and photo shown on the lock screen, the optional password hint, the optional recovery question with a hash of its answer, the public key for Windows Hello / Touch ID unlock, the list of sites the user chose to lock, and the times of recent locks, unlocks and wrong attempts. All data stays on the device. |
 | `tabs` | Needed to send every open and newly opened tab to the lock screen while the profile is locked, and to return each tab to its original page after unlocking. Also used to show the lock screen on the sites the user chose to lock. |
 | `management` | Optional feature (on by default, can be turned off in Settings): while the profile is locked, other extensions are temporarily turned off so their toolbar buttons and popups can't be used to see the user's data. Exactly the extensions that were turned off are turned back on when the user unlocks. |
+| `alarms` | Runs a check once a minute: locks the profile after the computer was asleep, and applies the inactivity lock after a pause chosen by the user has ended. |
 | `idle` | Detects when the computer is locked or inactive, so the profile can auto-lock if the user turned that option on. |
 
 **Remote code:** No, I am not using remote code. (All code is inside the package.)

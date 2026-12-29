@@ -1,7 +1,7 @@
 // Profile Lock — background service worker
 const LOCK_PAGE = chrome.runtime.getURL('lock.html');
 const MAX_TRIES = 5;          // এতবার ভুল হলে কিছুক্ষণ ব্লক
-const LOCKOUT_MS = 60 * 1000; // ১ মিনিট
+const LOCKOUT_MIN = [1, 5, 15]; // minutes; each block in a row is longer than the one before
 
 // ---------- helpers ----------
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -17,8 +17,10 @@ async function hashPassword(password, saltB64) {
 async function verify(password) {
   const { passHash, passSalt } = await chrome.storage.local.get(['passHash', 'passSalt']);
   if (!passHash) return false;
-  const { hash } = await hashPassword(password, passSalt);
-  return hash === passHash;
+  // Keyboards can write the same Bangla or accented letter in two ways, so try the standard form too
+  for (const form of new Set([password, password.normalize('NFC')]))
+    if ((await hashPassword(form, passSalt)).hash === passHash) return true;
+  return false;
 }
 
 // Runs async jobs one after another, so parallel calls can't overwrite each other's counters
@@ -43,21 +45,24 @@ const shownHint = (streak, hint) => (streak >= HINT_AFTER && hint) || '';
 // Every typed secret (password or recovery answer) goes through here, so all share one wrong-try limit.
 // onLockScreen: wrong tries are counted for the "someone tried" alert after unlocking.
 const attempt = (check, { onLockScreen = false, error = 'errWrong' } = {}) => attemptQueue(async () => {
-  const s = await chrome.storage.local.get(['failCount', 'lockoutUntil', 'missed', 'streak', 'hint']);
+  const s = await chrome.storage.local.get(['failCount', 'lockoutUntil', 'lockouts', 'missed', 'missedAt', 'streak', 'hint']);
   const now = Date.now();
   if ((s.lockoutUntil || 0) > now) return { ok: false, lockoutUntil: s.lockoutUntil, error: 'errLockout' };
   if (await check()) {
-    await chrome.storage.local.set({ failCount: 0, lockoutUntil: 0, streak: 0 });
+    await chrome.storage.local.set({ failCount: 0, lockoutUntil: 0, lockouts: 0, streak: 0 });
     return { ok: true };
   }
   const failCount = (s.failCount || 0) + 1;
-  const lockoutUntil = failCount >= MAX_TRIES ? now + LOCKOUT_MS : 0;
+  const lockouts = s.lockouts || 0;
+  const minutes = LOCKOUT_MIN[Math.min(lockouts, LOCKOUT_MIN.length - 1)];
+  const lockoutUntil = failCount >= MAX_TRIES ? now + minutes * 60 * 1000 : 0;
   const streak = (s.streak || 0) + 1; // wrong tries in a row; decides when the password hint appears
   await chrome.storage.local.set({
     failCount: lockoutUntil ? 0 : failCount,
     lockoutUntil,
+    lockouts: lockouts + (lockoutUntil ? 1 : 0),
     streak,
-    missed: (s.missed || 0) + (onLockScreen ? 1 : 0),
+    ...(onLockScreen ? { missed: (s.missed || 0) + 1, missedAt: [now, ...(s.missedAt || [])].slice(0, 5) } : {}),
   });
   await addLog('fail');
   return { ok: false, lockoutUntil, error, hint: shownHint(streak, s.hint) };
@@ -85,7 +90,7 @@ async function finishResetIfDue() {
   if (!(await due())) return;
   await attemptQueue(async () => {
     if (!(await due())) return; // another tab got here first
-    await chrome.storage.local.remove(['resetAt', 'passHash', 'passSalt', 'recovery', 'hello', 'hint', 'failCount', 'lockoutUntil', 'streak']);
+    await chrome.storage.local.remove(['resetAt', 'passHash', 'passSalt', 'recovery', 'hello', 'hint', 'failCount', 'lockoutUntil', 'lockouts', 'streak']);
     await addLog('reset');
   });
 }
@@ -171,7 +176,23 @@ async function lockedSite(url) {
   if (!host) return '';
   const { lockedSites = [] } = await chrome.storage.local.get('lockedSites');
   const { openSites = [] } = await chrome.storage.session.get('openSites');
-  return lockedSites.find((d) => (host === d || host.endsWith('.' + d)) && !openSites.includes(d)) || '';
+  return lockedSites.find((d) => onSite(host, d) && !openSites.includes(d)) || '';
+}
+const onSite = (host, site) => host === site || host.endsWith('.' + site);
+
+// The page a tab is on, or the one waiting behind its lock screen
+function realUrl(tab) {
+  const url = tab.url || tab.pendingUrl || '';
+  return isLockPage(url) ? showUrl(new URL(url).searchParams.get('r')) : url;
+}
+
+// Optional: a site asks for the password again once none of its tabs are left
+async function closeSites() {
+  const { relockSites } = await chrome.storage.local.get('relockSites');
+  const { openSites = [] } = await chrome.storage.session.get('openSites');
+  if (!relockSites || !openSites.length) return;
+  const hosts = (await chrome.tabs.query({})).map((tab) => hostOf(realUrl(tab)));
+  await chrome.storage.session.set({ openSites: openSites.filter((site) => hosts.some((h) => onSite(h, site))) });
 }
 
 async function openSite(url) {
@@ -186,47 +207,80 @@ async function guardTab(tab) {
   const url = tab.pendingUrl || tab.url || '';
   if (isLockPage(url)) return;
   if (!(await isLocked()) && !(await lockedSite(url))) return;
+  // A page that has finished opening stays in the tab's history, so unlocking can go back to it
+  const canGoBack = !tab.pendingUrl && tab.status === 'complete';
   try {
+    await chrome.storage.session.set({ ['back' + tab.id]: canGoBack ? url : '' });
     await chrome.tabs.update(tab.id, { url: LOCK_PAGE + '?r=' + hideUrl(url) });
   } catch (e) { /* tab may be gone */ }
 }
 
 // ---------- other extensions ----------
 // While locked, turn off other extensions so their toolbar buttons / popups can't be used.
-// Only the ones we turned off are turned back on at unlock.
-async function disableOthers() {
-  const { blockOtherExt = true, passHash } = await chrome.storage.local.get(['blockOtherExt', 'passHash']);
-  if (!blockOtherExt || !passHash) return;
+// Only the ones we turned off are turned back on. This runs one job at a time and looks at the lock itself,
+// so a quick lock and unlock, or a restart half-way, can't leave the user's extensions turned off.
+const extQueue = queue();
+const syncOthers = () => extQueue(async () => {
+  const { blockOtherExt = true, passHash, disabledByLock = [] } =
+    await chrome.storage.local.get(['blockOtherExt', 'passHash', 'disabledByLock']);
   const all = await chrome.management.getAll();
-  const targets = all.filter((e) => e.id !== chrome.runtime.id && e.enabled && e.mayDisable && e.type === 'extension');
-  if (!targets.length) return;
-  const { disabledByLock = [] } = await chrome.storage.local.get('disabledByLock');
-  const list = [...new Set([...disabledByLock, ...targets.map((e) => e.id)])];
-  await chrome.storage.local.set({ disabledByLock: list }); // save first, so we can always restore
-  for (const e of targets) { try { await chrome.management.setEnabled(e.id, false); } catch (err) {} }
-}
+  if (await isLocked()) {
+    if (!blockOtherExt || !passHash) return;
+    const targets = all.filter((e) => e.id !== chrome.runtime.id && e.enabled && e.mayDisable && e.type === 'extension');
+    if (!targets.length) return;
+    const list = [...new Set([...disabledByLock, ...targets.map((e) => e.id)])];
+    await chrome.storage.local.set({ disabledByLock: list }); // save first, so we can always restore
+    for (const e of targets) await chrome.management.setEnabled(e.id, false).catch(() => {});
+  } else if (disabledByLock.length) {
+    const failed = [];
+    for (const e of all.filter((e) => disabledByLock.includes(e.id) && !e.enabled))
+      await chrome.management.setEnabled(e.id, true).catch(() => failed.push(e.id));
+    await chrome.storage.local.set({ disabledByLock: failed }); // tried again the next time
+  }
+});
+syncOthers();
 
-async function restoreOthers() {
-  const { disabledByLock = [] } = await chrome.storage.local.get('disabledByLock');
-  for (const id of disabledByLock) { try { await chrome.management.setEnabled(id, true); } catch (err) {} }
-  await chrome.storage.local.set({ disabledByLock: [] });
+// ---------- full screen while locked ----------
+// Optional: hides the address bar and the bookmarks bar behind the lock screen
+async function enterFullScreen() {
+  const { fullLock } = await chrome.storage.local.get('fullLock');
+  const { winStates } = await chrome.storage.session.get('winStates');
+  if (!fullLock || winStates) return;
+  const wins = (await chrome.windows.getAll()).filter((w) => w.type === 'normal' && !['minimized', 'fullscreen'].includes(w.state));
+  await chrome.storage.session.set({ winStates: wins.map((w) => [w.id, w.state]) });
+  for (const w of wins) await chrome.windows.update(w.id, { state: 'fullscreen' }).catch(() => {});
+}
+async function leaveFullScreen() {
+  const { winStates = [] } = await chrome.storage.session.get('winStates');
+  await chrome.storage.session.remove('winStates');
+  for (const [id, state] of winStates) {
+    const w = await chrome.windows.get(id).catch(() => null);
+    if (w?.state === 'fullscreen') await chrome.windows.update(id, { state }).catch(() => {});
+  }
 }
 
 const guardAllTabs = async () => Promise.all((await chrome.tabs.query({})).map(guardTab));
 
 // decoy: show the neutral "session paused" screen instead of the lock card
 async function markLocked(why, decoy = false) {
-  const s = await chrome.storage.local.get(['passHash', 'locked', 'decoy']);
+  const s = await chrome.storage.local.get(['passHash', 'locked', 'lockedSince', 'decoy']);
   const wasLocked = s.locked !== false;
-  await chrome.storage.session.remove(['openSites', 'helloPrompted']);
-  await chrome.storage.local.set({ locked: true, lockedAt: Date.now(), decoy: decoy || (wasLocked && !!s.decoy) });
+  const now = Date.now();
+  await chrome.storage.session.remove(['openSites', 'helloPrompted', 'pauseUntil']);
+  await chrome.storage.local.set({
+    locked: true,
+    lockedAt: now, // the last time something locked it
+    lockedSince: (wasLocked && s.lockedSince) || now, // shown on the lock screen
+    decoy: decoy || (wasLocked && !!s.decoy),
+  });
   if (s.passHash && !wasLocked) await addLog('lock', why);
 }
 
 async function lockAll(why = 'manual', decoy = false) {
   await markLocked(why, decoy);
-  disableOthers();
+  syncOthers();
   await guardAllTabs();
+  if (why !== 'panic') await enterFullScreen();
 }
 
 // Panic mode: lock, show the neutral screen, and minimize every window.
@@ -238,32 +292,66 @@ async function panic() {
   for (const w of await chrome.windows.getAll()) chrome.windows.update(w.id, { state: 'minimized' }).catch(() => {});
 }
 
-// Send lock-page tabs back to where they were (tabs on a still-locked site stay)
-async function restoreTabs() {
-  for (const t of await chrome.tabs.query({})) {
-    const url = t.url || t.pendingUrl || '';
-    if (!isLockPage(url)) continue;
-    const r = showUrl(new URL(url).searchParams.get('r'));
-    if (await lockedSite(r)) continue;
-    try {
-      await chrome.tabs.update(t.id, { url: r || 'chrome://newtab/' });
-    } catch (e) {
-      chrome.tabs.update(t.id, { url: 'chrome://newtab/' }).catch(() => {});
+// Going back in the tab's history keeps the scroll position and half-filled forms; opening the address again would not.
+async function goBackTo(tabId, url) {
+  const key = 'back' + tabId;
+  const saved = (await chrome.storage.session.get(key))[key];
+  await chrome.storage.session.remove(key);
+  if (!url || saved !== url) return false;
+  try {
+    await chrome.tabs.goBack(tabId);
+    for (let i = 0; i < 20; i++) {
+      const now = (await chrome.tabs.get(tabId)).url || '';
+      if (!isLockPage(now)) return now === url;
+      await new Promise((done) => setTimeout(done, 50));
     }
-  }
+  } catch (e) { /* nothing to go back to */ }
+  return false;
 }
 
-// url: the page behind the lock screen where the password was typed; if it is a locked site, it opens too
-async function grant(how, url) {
+// Send a lock-page tab back to where it was (a tab on a still-locked site stays)
+const restoring = new Set(); // the lock page may ask for the same tab again while it is on its way
+async function restoreTab(tab) {
+  if (!isLockPage(tab.url || tab.pendingUrl || '') || restoring.has(tab.id)) return;
+  const url = realUrl(tab);
+  restoring.add(tab.id);
+  try {
+    if (await lockedSite(url) || await goBackTo(tab.id, url)) return;
+    await chrome.tabs.update(tab.id, { url: url || 'chrome://newtab/' });
+  } catch (e) {
+    await chrome.tabs.update(tab.id, { url: 'chrome://newtab/' }).catch(() => {});
+  } finally {
+    restoring.delete(tab.id);
+  }
+}
+const restoreTabs = async (except) =>
+  Promise.all((await chrome.tabs.query({})).filter((tab) => tab.id !== except).map(restoreTab));
+
+// Wrong tries worth showing right after unlocking. One or two in the last moments are most likely
+// the owner's own typing mistakes; those only show up as the number on the toolbar icon.
+const OWN_TYPO_MS = 2 * 60 * 1000;
+async function missedAlert() {
+  const { missed = 0, missedAt = [] } = await chrome.storage.local.get(['missed', 'missedAt']);
+  const worth = missed >= 3 || missedAt.some((at) => Date.now() - at > OWN_TYPO_MS);
+  return missed && worth ? { count: missed, times: missedAt } : null;
+}
+
+// url: the page behind the lock screen where the password was typed; if it is a locked site, it opens too.
+// Returns the wrong tries to show in that tab, if any; the tab then stays until the user continues.
+async function grant(how, url, tabId) {
+  let alert = null;
   await openSite(url);
   if (await isLocked()) {
-    await chrome.storage.local.set({ locked: false, decoy: false, failCount: 0, lockoutUntil: 0 });
+    alert = await missedAlert();
+    await chrome.storage.local.set({ locked: false, decoy: false, failCount: 0, lockoutUntil: 0, lockouts: 0 });
     await chrome.storage.local.remove('resetAt');
-    restoreOthers();
+    syncOthers();
+    leaveFullScreen();
     if (how) await addLog(how);
     await showMissed();
   }
-  await restoreTabs();
+  await restoreTabs(alert ? tabId : undefined);
+  return alert;
 }
 
 // Red number on the toolbar icon = wrong tries since you last looked
@@ -274,7 +362,7 @@ async function showMissed() {
 }
 
 // ---------- settings ----------
-const DEFAULTS = { autoLockEnabled: true, autoLockMin: 10, lockOnScreenLock: true, lockOnMinimize: false, lockOnLeave: false };
+const DEFAULTS = { autoLockEnabled: true, autoLockMin: 10, lockOnScreenLock: true, lockOnMinimize: false, lockOnLeave: false, stayWhilePlaying: false };
 
 async function getSettings() {
   const s = await chrome.storage.local.get(Object.keys(DEFAULTS));
@@ -284,14 +372,25 @@ async function getSettings() {
     lockOnScreenLock: s.lockOnScreenLock ?? DEFAULTS.lockOnScreenLock,
     lockOnMinimize: s.lockOnMinimize ?? DEFAULTS.lockOnMinimize,
     lockOnLeave: s.lockOnLeave ?? DEFAULTS.lockOnLeave,
+    stayWhilePlaying: s.stayWhilePlaying ?? DEFAULTS.stayWhilePlaying,
   };
 }
+
+const idleSeconds = (st) => Math.max(60, st.autoLockMin * 60);
 
 async function applyIdleSetting() {
   const st = await getSettings();
   // অটো-লক বন্ধ থাকলে idle ইভেন্ট দরকার নেই, কিন্তু Windows লক ('locked') এমনিতেই ধরা পড়ে
-  chrome.idle.setDetectionInterval(st.autoLockEnabled ? Math.max(60, st.autoLockMin * 60) : 14400);
+  chrome.idle.setDetectionInterval(st.autoLockEnabled ? idleSeconds(st) : 14400);
 }
+
+// "Pause auto-lock" in the popup: holds the inactivity, minimize and leave locks. A Windows lock still locks.
+const PAUSE_MIN = [0, 30, 60, 120];
+async function pausedUntil() {
+  const { pauseUntil = 0 } = await chrome.storage.session.get('pauseUntil');
+  return pauseUntil > Date.now() ? pauseUntil : 0;
+}
+const isPlaying = async () => (await chrome.tabs.query({ audible: true })).some((tab) => !tab.mutedInfo?.muted);
 
 // Windows লক হলে state = 'locked'; নিষ্ক্রিয় থাকলে state = 'idle'
 async function onIdleState(state) {
@@ -299,8 +398,26 @@ async function onIdleState(state) {
   if (!passHash) return;
   const st = await getSettings();
   if (state === 'locked' && st.lockOnScreenLock) return lockAll('screen');
-  if (state === 'idle' && st.autoLockEnabled) return lockAll('idle');
+  if (state === 'idle' && st.autoLockEnabled) {
+    if (await pausedUntil() || (st.stayWhilePlaying && await isPlaying())) return; // tick() looks again
+    return lockAll('idle');
+  }
 }
+
+// Once a minute. Chrome reports inactivity only once, so look again after a pause or a video has ended.
+// It has no event for sleep, but a long gap between two ticks means the computer was asleep.
+const SLEEP_GAP_MS = 3 * 60 * 1000;
+async function tick() {
+  const now = Date.now();
+  const { lastTick = now } = await chrome.storage.session.get('lastTick');
+  await chrome.storage.session.set({ lastTick: now });
+  if (await isLocked()) return;
+  const st = await getSettings();
+  if (st.lockOnScreenLock && now - lastTick > SLEEP_GAP_MS) return lockAll('screen');
+  if (st.autoLockEnabled && (await chrome.idle.queryState(idleSeconds(st))) === 'idle') return onIdleState('idle');
+}
+chrome.alarms.onAlarm.addListener(tick);
+chrome.alarms.get('tick').then((alarm) => alarm || chrome.alarms.create('tick', { periodInMinutes: 1 }));
 
 // ---------- events ----------
 chrome.runtime.onInstalled.addListener(async () => {
@@ -319,6 +436,10 @@ chrome.runtime.onStartup.addListener(async () => {
 chrome.tabs.onCreated.addListener(guardTab);
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   if (info.url || info.status === 'loading') guardTab(tab);
+});
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  await chrome.storage.session.remove('back' + tabId);
+  await closeSites();
 });
 chrome.tabs.onReplaced.addListener(async (addedId) => {
   try { guardTab(await chrome.tabs.get(addedId)); } catch (e) {}
@@ -349,6 +470,7 @@ async function checkWindows() {
     clearInterval(watchTimer); watchTimer = null; awaySince = 0;
     return;
   }
+  if (await pausedUntil()) { awaySince = 0; return; }
   const wins = await chrome.windows.getAll();
   if (!wins.length) return;
   if (s.lockOnMinimize && wins.every((w) => w.state === 'minimized')) return lockAll('minimize');
@@ -377,14 +499,18 @@ const PREFS = {
   blockOtherExt: Boolean,
   lockOnMinimize: Boolean,
   lockOnLeave: Boolean,
+  stayWhilePlaying: Boolean,
+  relockSites: Boolean,
+  fullLock: Boolean,
   noIncognitoTip: Boolean,
   noRecoveryTip: Boolean,
   hint: (v) => String(v || '').trim().slice(0, 60),
   theme: (v) => (['ocean', 'forest', 'sunset', 'neon', 'light'].includes(v) ? v : ''),
   decoyText: (v) => String(v || '').trim().slice(0, 60),
+  decoyMsg: (v) => String(v || '').trim().slice(0, 120),
 };
 const NEEDS_UNLOCK = ['changePassword', 'checkPassword', 'setPref', 'saveProfile', 'saveSettings', 'saveRecovery', 'removeRecovery', 'saveReset',
-  'helloSave', 'helloOff', 'addSite', 'removeSite', 'activity', 'clearActivity', 'seenMissed'];
+  'helloSave', 'helloOff', 'addSite', 'removeSite', 'activity', 'clearActivity', 'seenMissed', 'pause', 'restoreTab'];
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
@@ -395,15 +521,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (locked && NEEDS_UNLOCK.includes(msg.type)) return sendResponse({ ok: false, error: 'errUnlockFirst' });
     const tooShort = (pw) => !pw || pw.length < 4;
     const setPassword = async (pw) => {
-      const { hash, salt } = await hashPassword(pw);
+      const { hash, salt } = await hashPassword(pw.normalize('NFC'));
       await chrome.storage.local.set({ passHash: hash, passSalt: salt });
     };
 
     switch (msg.type) {
       case 'status': {
-        const x = await chrome.storage.local.get(['lang', 'profileName', 'profilePhoto', 'blockOtherExt', 'theme',
-          'decoy', 'decoyText', 'recovery', 'hello', 'lockedSites', 'missed',
-          'lockedAt', 'hint', 'streak', 'resetDays', 'resetAt', 'noIncognitoTip', 'noRecoveryTip']);
+        const x = await chrome.storage.local.get(['lang', 'profileName', 'profilePhoto', 'blockOtherExt', 'fullLock', 'theme',
+          'decoy', 'decoyText', 'decoyMsg', 'recovery', 'hello', 'lockedSites', 'relockSites', 'missed',
+          'lockedAt', 'lockedSince', 'hint', 'streak', 'resetDays', 'resetAt', 'noIncognitoTip', 'noRecoveryTip']);
         return sendResponse({
           hasPassword: !!s.passHash,
           locked,
@@ -412,16 +538,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           lockoutUntil: s.lockoutUntil || 0,
           ...(await getSettings()),
           lang: x.lang, profileName: x.profileName, profilePhoto: x.profilePhoto,
-          theme: x.theme || '', decoy: locked && !!x.decoy, decoyText: x.decoyText || '',
-          blockOtherExt: x.blockOtherExt ?? true,
+          theme: x.theme || '', decoy: locked && !!x.decoy, decoyText: x.decoyText || '', decoyMsg: x.decoyMsg || '',
+          blockOtherExt: x.blockOtherExt ?? true, fullLock: !!x.fullLock,
           recoveryQuestion: x.recovery?.question || '',
           hello: !!x.hello,
           resetDays: x.resetDays || 0,
           resetAt: (locked && x.resetAt) || 0,
           lockedFor: Date.now() - (x.lockedAt || 0),
+          lockedSince: (locked && x.lockedSince) || 0,
           hint: locked ? shownHint(x.streak || 0, x.hint) : x.hint || '',
           ...(locked ? {} : {
-            lockedSites: x.lockedSites || [], missed: x.missed || 0,
+            lockedSites: x.lockedSites || [], relockSites: !!x.relockSites, missed: x.missed || 0,
+            pauseUntil: await pausedUntil(),
             noIncognitoTip: !!x.noIncognitoTip, noRecoveryTip: !!x.noRecoveryTip,
           }),
         });
@@ -431,12 +559,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (s.passHash) return sendResponse({ ok: false, error: 'errAlreadySet' });
         if (tooShort(msg.password)) return sendResponse({ ok: false, error: 'errTooShort' });
         await setPassword(msg.password);
-        await grant(null, backUrl);
+        await grant(null, backUrl, sender.tab?.id);
         return sendResponse({ ok: true });
 
       case 'unlock': {
         const r = await attempt(() => verify(msg.password || ''), { onLockScreen: true });
-        if (r.ok) await grant('unlock', backUrl);
+        if (r.ok) r.alert = await grant('unlock', backUrl, sender.tab?.id);
         return sendResponse(r);
       }
 
@@ -445,7 +573,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const r = await attempt(() => verifyAnswer(msg.answer), { onLockScreen: true, error: 'errAnswer' });
         if (r.ok) {
           await setPassword(msg.newPassword);
-          await grant('recover', backUrl);
+          r.alert = await grant('recover', backUrl, sender.tab?.id);
         }
         return sendResponse(r);
       }
@@ -455,13 +583,31 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       case 'helloUnlock':
         if (!(await verifyHello(msg))) return sendResponse({ ok: false, error: 'errHello' });
-        await grant('hello', backUrl);
+        return sendResponse({ ok: true, alert: await grant('hello', backUrl, sender.tab?.id) });
+
+      // A lock page that is no longer needed asks to be taken back to its page
+      case 'restoreTab':
+        if (sender.tab) await restoreTab(await chrome.tabs.get(sender.tab.id));
         return sendResponse({ ok: true });
+
+      case 'pause': {
+        const minutes = PAUSE_MIN.includes(msg.minutes) ? msg.minutes : 0;
+        const pauseUntil = minutes ? Date.now() + minutes * 60 * 1000 : 0;
+        await chrome.storage.session.set({ pauseUntil });
+        return sendResponse({ ok: true, pauseUntil });
+      }
 
       case 'lock':
         if (!s.passHash) return sendResponse({ ok: false });
         await lockAll();
         return sendResponse({ ok: true });
+
+      // Close the profile without unlocking it. Its tabs come back the next time, still locked.
+      case 'closeProfile':
+        if (!locked) return sendResponse({ ok: false });
+        sendResponse({ ok: true });
+        for (const w of await chrome.windows.getAll()) chrome.windows.remove(w.id).catch(() => {});
+        return;
 
       case 'panic':
         await panic();
@@ -546,7 +692,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({ ok: true });
 
       case 'seenMissed':
-        await chrome.storage.local.set({ missed: 0 });
+        await chrome.storage.local.set({ missed: 0, missedAt: [] });
         await showMissed();
         return sendResponse({ ok: true });
 
@@ -585,6 +731,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
     }
     sendResponse({ ok: false });
-  })();
+  })().catch((e) => {
+    console.error(e);
+    sendResponse({ ok: false, error: 'errTry' }); // always answer, or the lock screen would wait forever
+  });
   return true; // async response
 });

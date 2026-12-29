@@ -10,12 +10,14 @@
   <div class="clock"><div id="time"></div><div id="date"></div></div>
   <div id="decoy" class="decoy-box" hidden>
     <p id="decoyText"></p>
+    <p id="decoyMsg" class="decoy-msg"></p>
     <button id="resume" class="link" data-i18n="resume"></button>
   </div>
   <main id="card" class="card" hidden>
     <div id="avatar" class="avatar"></div>
     <h1 id="title"></h1>
     <p id="sub" class="muted"></p>
+    <span id="since" class="pill since" hidden></span>
     <form id="form" autocomplete="off">
       <input id="answer" type="text" data-i18n-ph="recAnswer" hidden>
       <div class="pw-box">
@@ -24,6 +26,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
         </button>
       </div>
+      <p id="caps" class="hint caps" data-i18n="capsOn" hidden></p>
       <div id="strength" class="strength" data-for="pw" hidden><i></i></div>
       <input id="pw2" type="password" data-i18n-ph="repeatPassword" hidden>
       <button id="btn" type="submit"></button>
@@ -33,7 +36,17 @@
     <p id="hint" class="hint" hidden></p>
     <button id="resetBtn" class="secondary" hidden></button>
     <p id="resetNote" class="hint" hidden></p>
-    <button id="forgot" class="link" hidden></button>
+    <div class="card-links">
+      <button id="forgot" class="link" hidden></button>
+      <button id="closeBtn" class="link" data-i18n="closeProfile" hidden></button>
+    </div>
+  </main>
+  <main id="alert" class="card" hidden>
+    <div class="alert-icon" aria-hidden="true">!</div>
+    <h1 id="alertTitle"></h1>
+    <p class="muted" data-i18n="alertSub"></p>
+    <ul id="alertTimes" class="log"></ul>
+    <button id="alertOk" data-i18n="ok"></button>
   </main>
   <script src="i18n.js"></script>
   <script src="hello.js"></script>
