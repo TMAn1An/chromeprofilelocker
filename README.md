@@ -79,9 +79,10 @@ then 5, then 15 minutes if the wrong passwords go on.
 No extension can block its own removal. Only a Chrome policy can, and on a normal Windows PC Chrome accepts that policy
 only for extensions from the Chrome Web Store, not for a folder loaded with *Load unpacked*. So:
 
-1. Publish Profile Lock on the Chrome Web Store. *Unlisted* is enough: only people with the link can find it.
-2. Run `ChromeProtect.bat` → **Yes** → **2** and paste the 32-letter ID from the store link.
-3. Remove the unpacked copy, restart Chrome and set your password again (the store version has its own settings).
+1. Run `ChromeProtect.bat` → **Yes** → **2** → **Enter**. This uses
+   [Profile Lock from the Chrome Web Store](https://chromewebstore.google.com/detail/profile-lock/ccedpgfncbiifdledkbmpnnomjjpoekj).
+2. If you loaded Profile Lock from a folder, remove that copy from `chrome://extensions`.
+3. Restart Chrome. If you used the folder copy before, set your password again (the store version has its own settings).
 
 *Remove* and the on/off switch are then blocked, and ⚙ Settings → *Protection* → *Protected from removal* shows **On**.
 The policy installs Profile Lock in every Chrome profile on the computer, so each one asks for its own password.
@@ -94,7 +95,7 @@ with the extension's own rights, so someone could unlock the profile or remove t
 | Option | What it does |
 |---|---|
 | **1** | DevTools off everywhere, Gemini in Chrome off, Guest mode off, adding new profiles off, optionally Incognito off |
-| **2** | *After publishing on the Web Store:* force-installs Profile Lock (it can no longer be removed or turned off from Chrome) and turns DevTools back on for websites — it stays blocked only on Profile Lock's own pages |
+| **2** | Force-installs Profile Lock from the Chrome Web Store (it can no longer be removed or turned off from Chrome) and turns DevTools back on for websites — it stays blocked only on Profile Lock's own pages |
 | **3** | Removes everything this script set (asks for the folder password if one is set) |
 
 Notes: these policies apply to **all Chrome profiles on this computer**, and Chrome will show

@@ -10,6 +10,7 @@ $Pol     = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
 $Force   = "$Pol\ExtensionInstallForcelist"
 $Mine    = 'HKLM:\SOFTWARE\ProfileLock'
 $Update  = 'https://clients2.google.com/service/update2/crx'
+$StoreId = 'ccedpgfncbiifdledkbmpnnomjjpoekj'                 # Profile Lock on the Chrome Web Store
 
 function Read-Pw([string]$prompt) {
     $s = Read-Host $prompt -AsSecureString
@@ -54,9 +55,9 @@ function Enable-Protection {
 }
 
 function Enable-ForceInstall {
-    Write-Host "`nUse this only AFTER Profile Lock is published on the Chrome Web Store (public or unlisted)."
-    Write-Host "Copy the 32-letter ID from the store link: chromewebstore.google.com/detail/.../<ID>"
-    $id = (Read-Host 'Extension ID').Trim().ToLower()
+    Write-Host "`nThis installs Profile Lock from the Chrome Web Store and stops anyone from removing it."
+    $id = (Read-Host 'Press Enter to continue (or type another extension ID)').Trim().ToLower()
+    if (-not $id) { $id = $StoreId }
     if ($id -notmatch '^[a-p]{32}$') { Write-Host 'That is not a valid extension ID.' -ForegroundColor Red; return }
     if (-not (Test-Path $Force)) { New-Item -Path $Force -Force | Out-Null }
     $props = (Get-ItemProperty -Path $Force).PSObject.Properties | Where-Object { $_.Name -match '^\d+$' }
@@ -89,7 +90,7 @@ function Disable-Protection {
 
 Show-Status
 Write-Host "`n  1 = Turn ON protection (DevTools, Gemini, Guest mode, new profiles OFF)"
-Write-Host "  2 = Stop Profile Lock from being removed (needs the Web Store version)"
+Write-Host "  2 = Stop Profile Lock from being removed (uses the Web Store version)"
 Write-Host "  3 = Turn OFF all protection (needs folder password if set)"
 switch (Read-Host "`nChoose") {
     '1' { Enable-Protection }
