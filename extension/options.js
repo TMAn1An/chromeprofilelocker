@@ -122,6 +122,9 @@ function renderStates() {
   $('resetState').textContent = t(st.resetDays ? 'd' + st.resetDays : 'off');
   document.querySelectorAll('#resetDays button').forEach((b) => b.classList.toggle('active', +b.dataset.days === st.resetDays));
   $('incogState').textContent = t(st.incognito ? 'on' : 'off');
+  $('removeState').textContent = t(st.forced ? 'on' : 'off');
+  $('removeState').className = 'state ' + (st.forced ? 'ok' : 'err');
+  $('removeHint').textContent = t(st.forced ? 'removeOn' : 'removeOff');
   $('panicKey').textContent = st.panicKey || t('noShortcut');
   document.querySelectorAll('#decoyPresets button').forEach((b, i) =>
     b.classList.toggle('active', st.decoyText ? b.textContent === st.decoyText : i === 0));
@@ -148,6 +151,7 @@ let st;
   if (st.locked) return; // the background script sends this tab to the lock screen
   st.helloReady = await Hello.available();
   st.incognito = await chrome.extension.isAllowedIncognitoAccess();
+  st.forced = (await chrome.management.getSelf()).installType === 'admin'; // installed by a Chrome policy: can't be removed
   st.panicKey = (await chrome.commands.getAll()).find((c) => c.name === 'quick-hide')?.shortcut;
   setLang(st.lang);
   $('name').value = st.profileName || '';

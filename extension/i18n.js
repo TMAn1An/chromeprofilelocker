@@ -342,6 +342,18 @@ Object.assign(STRINGS.bn, {
   fullHint: 'লক স্ক্রিনের সময় অ্যাড্রেস বার ও বুকমার্ক বার লুকিয়ে রাখে',
 });
 
+// v1.6.1 additions
+Object.assign(STRINGS.en, {
+  removeOpt: 'Protected from removal',
+  removeOn: "Chrome won't let anyone remove or turn off Profile Lock on this computer.",
+  removeOff: 'Anyone can still right-click the toolbar icon and remove Profile Lock. To stop that, install it from the Chrome Web Store, then run ChromeProtect.bat and choose 2.',
+});
+Object.assign(STRINGS.bn, {
+  removeOpt: 'রিমুভ করা থেকে সুরক্ষা',
+  removeOn: 'এই কম্পিউটারে কেউ Chrome থেকে Profile Lock রিমুভ বা বন্ধ করতে পারবে না।',
+  removeOff: 'এখনো যে কেউ টুলবার আইকনে রাইট-ক্লিক করে Profile Lock রিমুভ করতে পারে। এটা আটকাতে Chrome Web Store এর ভার্সন ব্যবহার করুন, তারপর ChromeProtect.bat চালিয়ে 2 চাপুন।',
+});
+
 let LANG = 'en';
 
 function t(key, vars = {}) {

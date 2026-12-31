@@ -1,7 +1,7 @@
 # Chrome Web Store — listing text (copy & paste)
 
 ## Package
-Upload file: `profile-lock-1.6.0.zip` (manifest.json is at the root of the zip).
+Upload file: `profile-lock-1.6.1.zip` (manifest.json is at the root of the zip).
 
 ## Store listing tab
 **Name:** Profile Lock
@@ -117,5 +117,5 @@ device and is never sent anywhere.
 3. Enter the password to unlock; tabs return to their pages.
 While locked, chrome://extensions is also redirected to the lock screen so the lock cannot be
 bypassed, and other extensions are turned off until unlock (this can be turned off in Settings).
-The extension can be removed normally while unlocked.
+The extension can be removed normally at any time.
 ```

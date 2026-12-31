@@ -48,6 +48,9 @@ function Enable-Protection {
     Set-Dword 'BrowserAddPersonEnabled' 0         # no new profiles from the profile menu
     if ((Read-Host 'Also turn OFF Incognito windows? (y/n)') -eq 'y') { Set-Dword 'IncognitoModeAvailability' 1 }
     Write-Host "`n[OK] Protection ON. Restart Chrome (or open chrome://policy and click 'Reload policies')." -ForegroundColor Green
+    if (-not (Get-ItemProperty -Path $Mine -Name ForceId -ErrorAction SilentlyContinue).ForceId) {
+        Write-Host "NOTE: Profile Lock itself can still be removed from Chrome. Only option 2 stops that." -ForegroundColor Yellow
+    }
 }
 
 function Enable-ForceInstall {
@@ -67,6 +70,7 @@ function Enable-ForceInstall {
     Write-Host "`n[OK] Profile Lock is now force-installed: it cannot be removed or turned off from Chrome," -ForegroundColor Green
     Write-Host "     and DevTools works again on websites but not on the lock page." -ForegroundColor Green
     Write-Host "     Remove the unpacked copy from chrome://extensions, then restart Chrome."
+    Write-Host "     Every Chrome profile on this computer gets Profile Lock and asks for its own new password."
 }
 
 function Disable-Protection {
@@ -85,7 +89,7 @@ function Disable-Protection {
 
 Show-Status
 Write-Host "`n  1 = Turn ON protection (DevTools, Gemini, Guest mode, new profiles OFF)"
-Write-Host "  2 = Force-install the Web Store version (after publishing)"
+Write-Host "  2 = Stop Profile Lock from being removed (needs the Web Store version)"
 Write-Host "  3 = Turn OFF all protection (needs folder password if set)"
 switch (Read-Host "`nChoose") {
     '1' { Enable-Protection }

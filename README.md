@@ -71,8 +71,20 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
 
 While the profile is locked, every tab, new window, `chrome://extensions` and `chrome://settings` is sent to the
-lock page, so nobody can disable or remove the extension. After 5 wrong passwords, unlocking is blocked for 1 minute,
+lock page. **That alone does not stop someone from removing the extension**: right-clicking its toolbar icon still offers
+*Remove from Chrome*, locked or not. See *Stop anyone from removing Profile Lock* below. After 5 wrong passwords, unlocking is blocked for 1 minute,
 then 5, then 15 minutes if the wrong passwords go on.
+
+## Stop anyone from removing Profile Lock
+No extension can block its own removal. Only a Chrome policy can, and on a normal Windows PC Chrome accepts that policy
+only for extensions from the Chrome Web Store, not for a folder loaded with *Load unpacked*. So:
+
+1. Publish Profile Lock on the Chrome Web Store. *Unlisted* is enough: only people with the link can find it.
+2. Run `ChromeProtect.bat` → **Yes** → **2** and paste the 32-letter ID from the store link.
+3. Remove the unpacked copy, restart Chrome and set your password again (the store version has its own settings).
+
+*Remove* and the on/off switch are then blocked, and ⚙ Settings → *Protection* → *Protected from removal* shows **On**.
+The policy installs Profile Lock in every Chrome profile on the computer, so each one asks for its own password.
 
 ## Chrome's own buttons (DevTools, Gemini, Guest mode)
 An extension cannot control Chrome's own buttons. **DevTools is the biggest risk**: on the lock page it runs
@@ -114,6 +126,9 @@ turn them back on there too.
   All three are off until you turn them on.
 - This stops family members, coworkers and other casual users. It is **not** unbreakable: someone experienced can
   get around it with a Windows admin account, another Chrome profile / Guest mode, or by editing Chrome's data folder.
+- Even when it can't be removed, starting Chrome with the `--disable-extensions` option can run it without Profile Lock.
+  Against someone who knows that, only a password on your Windows account really helps, together with Windows device
+  encryption or BitLocker, which protects the files on the disk.
 - An extension can only cover pages. While locked, the names in the bookmarks bar, address bar suggestions and Chrome's
   side panel can still be seen. *Full screen while locked* hides them, but F11 leaves full screen.
 - For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it

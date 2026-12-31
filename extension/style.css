@@ -298,3 +298,7 @@ body.popup .row small { display: none; } /* a popup can't be taller than 600px *
 .pause .fit { white-space: nowrap; }
 .field.gap { margin-top: 14px; }
 .head-btns { display: flex; gap: 6px; }
+
+/* on / off words that matter */
+.state.ok { color: var(--green); }
+.state.err { color: var(--red); }
