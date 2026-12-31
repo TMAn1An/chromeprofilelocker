@@ -8,7 +8,9 @@ async function send(m) {
   }
   return { ok: false, error: 'errTry' };
 }
-const r = new URLSearchParams(location.search).get('r') || ''; // the page behind this lock screen (encoded)
+const query = new URLSearchParams(location.search);
+const r = query.get('r') || ''; // the page behind this lock screen (encoded)
+const ownWindow = query.has('w'); // the lock window: only there while the whole profile is locked
 let st = null;
 let timer = null;
 let lockoutUntil = 0;
@@ -140,7 +142,7 @@ const focusForm = () => $(recovering ? 'answer' : 'pw').focus();
 async function init() {
   const now = await send({ type: 'status', r });
   if (now.error) return setTimeout(init, 1000);
-  if (now.hasPassword && !now.locked && !now.siteLocked) {
+  if (now.hasPassword && !now.locked && (ownWindow || !now.siteLocked)) {
     if (!holding) send({ type: 'restoreTab' });
     return;
   }

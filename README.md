@@ -62,7 +62,7 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Recovery question | ⚙ Settings → *Unlocking*. Then **Forgot password?** appears on the lock page |
 | Password hint | ⚙ Settings → *Unlocking*: shown on the lock page after 3 wrong attempts |
 | Reset after a wait | ⚙ Settings → *Unlocking* (off by default): ask for a reset on the lock page, then set a new password after 1, 2, 3 or 7 days. Any unlock cancels it |
-| Hide the bookmarks bar while locked | ⚙ Settings → *Protection* → *Full screen while locked* (off by default) |
+| Cover the whole screen while locked | ⚙ Settings → *Protection* → *Full screen while locked* (off by default) |
 | Close a locked profile | **Close this profile** on the lock page closes its windows without unlocking |
 | Lock single sites | **+ Lock this site** in the popup, or ⚙ Settings → *Locked sites*: they ask for the password even while the profile is unlocked, and stay open until the next lock, or until the last tab of the site is closed if you turn that on |
 | Change the shortcuts | `chrome://extensions/shortcuts` |
@@ -70,21 +70,25 @@ Compress-Archive -Path extension\* -DestinationPath profile-lock.zip
 | Name, photo & theme of the lock page | ⚙ Settings → *Lock screen* |
 | Language | **English / বাংলা** switch at the top of the popup or lock page (default English) |
 
-While the profile is locked, every tab, new window, `chrome://extensions` and `chrome://settings` is sent to the
-lock page. **That alone does not stop someone from removing the extension**: right-clicking its toolbar icon still offers
-*Remove from Chrome*, locked or not. See *Stop anyone from removing Profile Lock* below. After 5 wrong passwords, unlocking is blocked for 1 minute,
+While the profile is locked, the lock screen opens in **its own window without a toolbar**, and every other Chrome window
+is minimized; one that is brought back goes behind the lock again within about a second. So the toolbar icon, and
+*Remove from Chrome* in its right-click menu, can't be used until the password is entered. Every tab, `chrome://extensions`
+and `chrome://settings` also show the lock page. While the profile is **unlocked**, Chrome lets anyone remove an extension;
+see the next section. After 5 wrong passwords, unlocking is blocked for 1 minute,
 then 5, then 15 minutes if the wrong passwords go on.
 
-## Stop anyone from removing Profile Lock
-No extension can block its own removal. Only a Chrome policy can, and on a normal Windows PC Chrome accepts that policy
+## Stop anyone from removing Profile Lock, even while unlocked
+No extension can block its own removal, or ask for a password after someone clicks *Remove*. Only a Chrome policy can, and on a normal Windows PC Chrome accepts that policy
 only for extensions from the Chrome Web Store, not for a folder loaded with *Load unpacked*. So:
 
-1. Run `ChromeProtect.bat` → **Yes** → **2** → **Enter**. This uses
+1. Run `ChromeProtect.bat` → **Yes** → **2** → **Enter**, and choose a password for removing it. This uses
    [Profile Lock from the Chrome Web Store](https://chromewebstore.google.com/detail/profile-lock/ccedpgfncbiifdledkbmpnnomjjpoekj).
 2. If you loaded Profile Lock from a folder, remove that copy from `chrome://extensions`.
 3. Restart Chrome. If you used the folder copy before, set your password again (the store version has its own settings).
 
-*Remove* and the on/off switch are then blocked, and ⚙ Settings → *Protection* → *Protected from removal* shows **On**.
+*Remove* and the on/off switch are then blocked, and ⚙ Settings → *Protection* → *Block removal completely* shows **On**.
+To remove Profile Lock later, run `ChromeProtect.bat` → **3** and enter that password (or the folder password, if you had
+one first).
 The policy installs Profile Lock in every Chrome profile on the computer, so each one asks for its own password.
 
 ## Chrome's own buttons (DevTools, Gemini, Guest mode)
@@ -96,7 +100,7 @@ with the extension's own rights, so someone could unlock the profile or remove t
 |---|---|
 | **1** | DevTools off everywhere, Gemini in Chrome off, Guest mode off, adding new profiles off, optionally Incognito off |
 | **2** | Force-installs Profile Lock from the Chrome Web Store (it can no longer be removed or turned off from Chrome) and turns DevTools back on for websites — it stays blocked only on Profile Lock's own pages |
-| **3** | Removes everything this script set (asks for the folder password if one is set) |
+| **3** | Removes everything this script set (asks for the password chosen with option 2, or the folder password) |
 
 Notes: these policies apply to **all Chrome profiles on this computer**, and Chrome will show
 *"Managed by your organization"*. Restart Chrome or click *Reload policies* in `chrome://policy` after changing them.
@@ -130,8 +134,8 @@ turn them back on there too.
 - Even when it can't be removed, starting Chrome with the `--disable-extensions` option can run it without Profile Lock.
   Against someone who knows that, only a password on your Windows account really helps, together with Windows device
   encryption or BitLocker, which protects the files on the disk.
-- An extension can only cover pages. While locked, the names in the bookmarks bar, address bar suggestions and Chrome's
-  side panel can still be seen. *Full screen while locked* hides them, but F11 leaves full screen.
+- When a minimized window is brought back while locked, its bookmarks bar and address bar can be seen for up to about a
+  second. Its tabs only show the lock page.
 - For the folder: anyone with Windows **admin** rights who knows the `icacls` / `takeown` commands can unlock it
   without the password.
 - For the strongest protection: give other people their own **Standard (non-admin) Windows account**, and put a

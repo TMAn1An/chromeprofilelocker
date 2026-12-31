@@ -1,7 +1,7 @@
 # Chrome Web Store — listing text (copy & paste)
 
 ## Package
-Upload file: `profile-lock-1.6.1.zip` (manifest.json is at the root of the zip).
+Upload file: `profile-lock-1.7.0.zip` (manifest.json is at the root of the zip).
 
 ## Store listing tab
 **Name:** Profile Lock
@@ -24,7 +24,7 @@ saved logins or settings when you step away.
 
 HOW IT WORKS
 • Set a password the first time you install it.
-• While locked, every tab and new window shows the lock screen until the correct password is entered.
+• While locked, only the lock window is shown and your other windows stay minimized until the correct password is entered.
 • After unlocking, your tabs go back to where they were, normally with half-filled forms and the scroll position kept.
 • Every feature is free. No PRO version, no license key, no account.
 
@@ -40,7 +40,7 @@ YOUR LOCK SCREEN
 • Shows your name and photo, with the current time and date.
 • Six themes, including light.
 • See how long the profile has been locked, and close it without unlocking.
-• Optional full screen, to hide the address bar and bookmarks bar.
+• Optional full screen, to cover the whole screen.
 • English and Bangla (বাংলা) interface.
 
 MORE WAYS TO UNLOCK (OPTIONAL)
@@ -55,6 +55,7 @@ LOCKED SITES
 • They can lock again as soon as you close their last tab.
 
 SECURITY
+• The toolbar is hidden while locked, so the extension can't be removed from its icon without your password.
 • Wrong attempts made while you were away are shown with their times when you unlock.
 • An activity log you can filter and download.
 • Other extensions are turned off while the profile is locked (optional), so their buttons can't be used.
@@ -113,9 +114,9 @@ device and is never sent anywhere.
 ## Note for the reviewer (optional "test instructions" field)
 ```
 1. After install, a lock page opens. Set any password (e.g. test1234).
-2. Click the toolbar icon → "Lock now" (or press Alt+Shift+L). All tabs show the lock screen.
-3. Enter the password to unlock; tabs return to their pages.
+2. Click the toolbar icon → "Lock now" (or press Alt+Shift+L). The lock screen opens in its own window and the other windows are minimized.
+3. Enter the password to unlock; the windows and tabs come back.
 While locked, chrome://extensions is also redirected to the lock screen so the lock cannot be
 bypassed, and other extensions are turned off until unlock (this can be turned off in Settings).
-The extension can be removed normally at any time.
+While unlocked, the extension can be removed normally at any time.
 ```

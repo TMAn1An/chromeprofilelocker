@@ -322,7 +322,7 @@ Object.assign(STRINGS.en, {
   capsOn: 'Caps Lock is on',
   closeProfile: 'Close this profile',
   fullOpt: 'Full screen while locked',
-  fullHint: 'Hides the address bar and the bookmarks bar behind the lock screen',
+  fullHint: 'The lock window covers the whole screen, the taskbar too',
 });
 Object.assign(STRINGS.bn, {
   lockedFor: '{t} ধরে লক',
@@ -339,19 +339,19 @@ Object.assign(STRINGS.bn, {
   capsOn: 'Caps Lock চালু আছে',
   closeProfile: 'এই প্রোফাইল বন্ধ করুন',
   fullOpt: 'লক থাকলে ফুল স্ক্রিন',
-  fullHint: 'লক স্ক্রিনের সময় অ্যাড্রেস বার ও বুকমার্ক বার লুকিয়ে রাখে',
+  fullHint: 'লক উইন্ডো পুরো স্ক্রিন ঢেকে রাখে, টাস্কবারও',
 });
 
 // v1.6.1 additions
 Object.assign(STRINGS.en, {
-  removeOpt: 'Protected from removal',
+  removeOpt: 'Block removal completely',
   removeOn: "Chrome won't let anyone remove or turn off Profile Lock on this computer.",
-  removeOff: 'Anyone can still right-click the toolbar icon and remove Profile Lock. To stop that, install it from the Chrome Web Store, then run ChromeProtect.bat and choose 2.',
+  removeOff: 'While locked, the toolbar is hidden, so removing Profile Lock needs your password first. While unlocked, Chrome lets anyone remove it. To stop that too, run ChromeProtect.bat and choose 2.',
 });
 Object.assign(STRINGS.bn, {
-  removeOpt: 'রিমুভ করা থেকে সুরক্ষা',
+  removeOpt: 'রিমুভ পুরোপুরি বন্ধ',
   removeOn: 'এই কম্পিউটারে কেউ Chrome থেকে Profile Lock রিমুভ বা বন্ধ করতে পারবে না।',
-  removeOff: 'এখনো যে কেউ টুলবার আইকনে রাইট-ক্লিক করে Profile Lock রিমুভ করতে পারে। এটা আটকাতে Chrome Web Store এর ভার্সন ব্যবহার করুন, তারপর ChromeProtect.bat চালিয়ে 2 চাপুন।',
+  removeOff: 'লক থাকলে টুলবার লুকানো থাকে, তাই রিমুভ করতে আগে পাসওয়ার্ড লাগবে। আনলক থাকলে Chrome যে কাউকে রিমুভ করতে দেয়। সেটাও আটকাতে ChromeProtect.bat চালিয়ে 2 চাপুন।',
 });
 
 let LANG = 'en';

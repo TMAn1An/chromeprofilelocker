@@ -240,24 +240,62 @@ const syncOthers = () => extQueue(async () => {
 });
 syncOthers();
 
-// ---------- full screen while locked ----------
-// Optional: hides the address bar and the bookmarks bar behind the lock screen
-async function enterFullScreen() {
-  const { fullLock } = await chrome.storage.local.get('fullLock');
-  const { winStates } = await chrome.storage.session.get('winStates');
-  if (!fullLock || winStates) return;
-  const wins = (await chrome.windows.getAll()).filter((w) => w.type === 'normal' && !['minimized', 'fullscreen'].includes(w.state));
-  await chrome.storage.session.set({ winStates: wins.map((w) => [w.id, w.state]) });
-  for (const w of wins) await chrome.windows.update(w.id, { state: 'fullscreen' }).catch(() => {});
-}
-async function leaveFullScreen() {
-  const { winStates = [] } = await chrome.storage.session.get('winStates');
-  await chrome.storage.session.remove('winStates');
-  for (const [id, state] of winStates) {
-    const w = await chrome.windows.get(id).catch(() => null);
-    if (w?.state === 'fullscreen') await chrome.windows.update(id, { state }).catch(() => {});
-  }
-}
+// ---------- lock window ----------
+// While locked, the lock screen gets a window of its own without a toolbar, and every other window is minimized.
+// So the menu of the toolbar icon, with "Remove from Chrome", can't be reached before the password.
+// Other windows are left alone until Chrome is used, so nothing pops up over another app. If this window
+// can't be opened, they stay as they are: each tab shows the lock screen too.
+const LOCK_WINDOW = LOCK_PAGE + '?w=1';
+const isLockWindowUrl = (url) => !!url && url.startsWith(LOCK_WINDOW);
+const isLockWindow = (w) => w.type === 'popup' && !!w.tabs?.some((tab) => isLockWindowUrl(tab.url || tab.pendingUrl));
+const winQueue = queue();
+
+// show: open it now; otherwise only if a window (or the one that just got the focus) is being used
+const holdWindows = ({ show = false, focusedId } = {}) => winQueue(async () => {
+  const { passHash, fullLock } = await chrome.storage.local.get(['passHash', 'fullLock']);
+  if (!passHash || !(await isLocked())) return;
+  const wins = await chrome.windows.getAll({ populate: true });
+  const lockWin = wins.find(isLockWindow);
+  // A new window ignores full screen for a moment, so this is done on a later look. It also undoes F11.
+  if (fullLock && lockWin?.focused && lockWin.state === 'normal') await chrome.windows.update(lockWin.id, { state: 'fullscreen' }).catch(() => {});
+  const open = wins.filter((w) => !isLockWindow(w) && w.state !== 'minimized');
+  const used = open.find((w) => w.focused) || open.find((w) => w.id === focusedId);
+  if (!open.length || !(show || used)) return;
+
+  const front = used || open[0];
+  try {
+    if (lockWin) await chrome.windows.update(lockWin.id, { focused: true, ...(lockWin.state === 'minimized' && { state: 'normal' }) });
+    else {
+      // Remember the page in use, so one password opens it even if it is a locked site
+      const tab = front.tabs?.find((t) => t.active);
+      const url = LOCK_WINDOW + '&r=' + hideUrl(tab ? realUrl(tab) : '');
+      const { left, top, width, height } = front; // takes the place of the window it covers
+      await chrome.windows.create({ url, type: 'popup', focused: true, left, top, width, height })
+        .catch(() => chrome.windows.create({ url, type: 'popup', focused: true })); // e.g. partly off the screen
+    }
+  } catch (e) { return; }
+
+  const { heldWindows = [] } = await chrome.storage.session.get('heldWindows');
+  for (const w of open) if (!heldWindows.some((h) => h.id === w.id)) heldWindows.push({ id: w.id, state: w.state, used: w === front });
+  await chrome.storage.session.set({ heldWindows }); // save first, so they can always be brought back
+  for (const w of open) await chrome.windows.update(w.id, { state: 'minimized' }).catch(() => {});
+});
+
+// After unlocking: bring the windows back, then close the lock window
+const releaseWindows = () => winQueue(async () => {
+  if (await isLocked()) return;
+  const { heldWindows = [] } = await chrome.storage.session.get('heldWindows');
+  await chrome.storage.session.remove('heldWindows');
+  const wins = await chrome.windows.getAll({ populate: true });
+  const lockWins = wins.filter(isLockWindow);
+  const others = wins.filter((w) => !isLockWindow(w));
+  const held = heldWindows.filter((h) => others.some((w) => w.id === h.id));
+  for (const h of held) await chrome.windows.update(h.id, { state: h.state }).catch(() => {});
+  if (lockWins.length && !others.length) await chrome.windows.create({});
+  const front = held.find((h) => h.used) || held[0];
+  if (front) await chrome.windows.update(front.id, { focused: true }).catch(() => {});
+  for (const w of lockWins) await chrome.windows.remove(w.id).catch(() => {});
+});
 
 const guardAllTabs = async () => Promise.all((await chrome.tabs.query({})).map(guardTab));
 
@@ -280,7 +318,7 @@ async function lockAll(why = 'manual', decoy = false) {
   await markLocked(why, decoy);
   syncOthers();
   await guardAllTabs();
-  if (why !== 'panic') await enterFullScreen();
+  if (why !== 'panic') await holdWindows({ show: ['manual', 'startup'].includes(why) });
 }
 
 // Panic mode: lock, show the neutral screen, and minimize every window.
@@ -325,7 +363,7 @@ async function restoreTab(tab) {
   }
 }
 const restoreTabs = async (except) =>
-  Promise.all((await chrome.tabs.query({})).filter((tab) => tab.id !== except).map(restoreTab));
+  Promise.all((await chrome.tabs.query({})).filter((tab) => tab.id !== except && !isLockWindowUrl(tab.url)).map(restoreTab));
 
 // Wrong tries worth showing right after unlocking. One or two in the last moments are most likely
 // the owner's own typing mistakes; those only show up as the number on the toolbar icon.
@@ -346,11 +384,11 @@ async function grant(how, url, tabId) {
     await chrome.storage.local.set({ locked: false, decoy: false, failCount: 0, lockoutUntil: 0, lockouts: 0 });
     await chrome.storage.local.remove('resetAt');
     syncOthers();
-    leaveFullScreen();
     if (how) await addLog(how);
     await showMissed();
   }
   await restoreTabs(alert ? tabId : undefined);
+  if (!alert) await releaseWindows(); // otherwise once the wrong tries have been seen
   return alert;
 }
 
@@ -450,23 +488,30 @@ chrome.windows.onRemoved.addListener(async () => {
   const wins = await chrome.windows.getAll();
   const { passHash } = await chrome.storage.local.get('passHash');
   if (passHash && wins.length === 0) await markLocked('closed');
+  else await releaseWindows(); // the lock window was closed while it showed the wrong tries
 });
 
 // নতুন উইন্ডো খুললেও চেক
 chrome.windows.onCreated.addListener(async (w) => {
   const tabs = await chrome.tabs.query({ windowId: w.id });
-  tabs.forEach(guardTab);
+  await Promise.all(tabs.map(guardTab));
+  await holdWindows();
+});
+chrome.windows.onFocusChanged.addListener((id) => {
+  if (id !== chrome.windows.WINDOW_ID_NONE) holdWindows({ focusedId: id });
 });
 
-// Lock when every window is minimized, or when another app or Chrome profile is used.
-// Chrome doesn't reliably report either one as an event, so look once a second, only while one of
-// these options is on and the profile is unlocked. The calls also keep this service worker awake.
+// Unlocked: lock when every window is minimized, or when another app or Chrome profile is used.
+// Locked: put a window that was brought back behind the lock window again.
+// Chrome doesn't reliably report these as events, so look once a second, only while there is something
+// to look for. The calls also keep this service worker awake.
 const LEAVE_MS = 10 * 1000; // dialogs take the focus too, so wait a little before locking
 let watchTimer;
 let awaySince = 0;
 async function checkWindows() {
   const s = await chrome.storage.local.get(['passHash', 'locked', 'lockOnMinimize', 'lockOnLeave']);
-  if (!s.passHash || s.locked !== false || !(s.lockOnMinimize || s.lockOnLeave)) {
+  if (s.passHash && s.locked !== false) { awaySince = 0; return holdWindows(); }
+  if (!s.passHash || !(s.lockOnMinimize || s.lockOnLeave)) {
     clearInterval(watchTimer); watchTimer = null; awaySince = 0;
     return;
   }
@@ -483,7 +528,7 @@ function watchWindows() {
   watchTimer ||= setInterval(checkWindows, 1000); // stops itself when there is nothing to watch
 }
 watchWindows();
-chrome.storage.onChanged.addListener((c) => { if (c.locked || c.lockOnMinimize || c.lockOnLeave) watchWindows(); });
+chrome.storage.onChanged.addListener((c) => { if (c.locked || c.passHash || c.lockOnMinimize || c.lockOnLeave) watchWindows(); });
 
 chrome.idle.onStateChanged.addListener(onIdleState);
 applyIdleSetting(); // সার্ভিস ওয়ার্কার রিস্টার্ট হলেও সেটিং বহাল থাকবে
@@ -587,7 +632,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       // A lock page that is no longer needed asks to be taken back to its page
       case 'restoreTab':
-        if (sender.tab) await restoreTab(await chrome.tabs.get(sender.tab.id));
+        if (isLockWindowUrl(sender.tab?.url)) await releaseWindows();
+        else if (sender.tab) await restoreTab(await chrome.tabs.get(sender.tab.id));
         return sendResponse({ ok: true });
 
       case 'pause': {
@@ -606,7 +652,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'closeProfile':
         if (!locked) return sendResponse({ ok: false });
         sendResponse({ ok: true });
-        for (const w of await chrome.windows.getAll()) chrome.windows.remove(w.id).catch(() => {});
+        // The lock window first, so the last window Chrome remembers is one of the user's own
+        for (const w of (await chrome.windows.getAll({ populate: true })).sort((a, b) => isLockWindow(b) - isLockWindow(a)))
+          await chrome.windows.remove(w.id).catch(() => {});
         return;
 
       case 'panic':
@@ -694,6 +742,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'seenMissed':
         await chrome.storage.local.set({ missed: 0, missedAt: [] });
         await showMissed();
+        await releaseWindows(); // the alert was all that kept them back
         return sendResponse({ ok: true });
 
       case 'setPref':
